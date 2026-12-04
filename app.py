@@ -183,7 +183,6 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Barèmes objectivés à 5 paliers (élimine les pourcentages arbitraires)
 PALIERS_OBJECTIVES: Dict[str, List[Tuple[str, float]]] = {
     "social_qual": [
         ("Niveau 1 (20 pts) — Aucun suivi RH structuré ; absentéisme/turn-over subi", 20.0),
@@ -500,7 +499,6 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
 
     familles = list(FAMILLES_ENTITES.keys())
     if d.get("famille_entite") not in familles:
-        # Rétro-compatibilité avec anciens dossiers
         d["famille_entite"] = familles[2] if d.get("filiere") else familles[0]
     fam_meta = FAMILLES_ENTITES[d["famille_entite"]]
 
@@ -532,7 +530,6 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     if d.get("mode_evaluation") not in MODES_EVALUATION_T1:
         d["mode_evaluation"] = MODES_EVALUATION_T1[0]
 
-    # --- 5 PILIERS CLAIREMENT SÉPARÉS À T0 ---
     # Pilier 1 : Social & Humain
     d["etp_totaux"] = s_float(d.get("etp_totaux"), 45.0)
     d["part_emplois_cibles_pct"] = s_float(d.get("part_emplois_cibles_pct", d.get("part_emplois_inclusifs_pct", 25.0)), 25.0)
@@ -545,7 +542,7 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d["part_activite_zone_prio_pct"] = s_float(d.get("part_activite_zone_prio_pct", d.get("implantation_prioritaire_pct", 40.0)), 40.0)
     d["palier_territorial_idx"] = max(0, min(4, s_int(d.get("palier_territorial_idx"), 2)))
 
-    # Pilier 3 : Environnement & Climat (autonome par défaut, passerelle optionnelle)
+    # Pilier 3 : Environnement & Climat
     d["part_energie_sobre_enr_pct"] = s_float(d.get("part_energie_sobre_enr_pct"), 45.0)
     d["taux_valorisation_matiere_pct"] = s_float(d.get("taux_valorisation_matiere_pct"), 65.0)
     d["palier_env_idx"] = max(0, min(4, s_int(d.get("palier_env_idx"), 2)))
@@ -557,7 +554,7 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d["ratio_equite_salariale"] = s_float(d.get("ratio_equite_salariale", d.get("ecart_salarial_ratio", 4.5)), 4.5)
     d["palier_gouv_idx"] = max(0, min(4, s_int(d.get("palier_gouv_idx"), 2)))
 
-    # Pilier 5 : Mesure, Reporting & Traçabilité
+    # Pilier 5 : Mesure & Traçabilité
     d["nb_indicateurs_suivis"] = max(0, s_int(d.get("nb_indicateurs_suivis"), 6))
     d["palier_mesure_idx"] = max(0, min(4, s_int(d.get("palier_mesure_idx"), 2)))
 
@@ -566,7 +563,6 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     if not isinstance(d.get("odd_retenus"), list) or not d["odd_retenus"]:
         d["odd_retenus"] = list(sec_meta["odd_defaut"])
 
-    # Garanties + Commentaires individuels (Onglet 2)
     if not isinstance(d.get("garanties_commentaires"), dict):
         d["garanties_commentaires"] = {}
     for k_g in CONTROLES_GARANTIES:
@@ -574,7 +570,6 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
             d[k_g] = "Conforme"
         d["garanties_commentaires"].setdefault(k_g, "")
 
-    # Commentaires sur les 5 référentiels (Onglet 2)
     if not isinstance(d.get("referentiels_commentaires"), dict):
         d["referentiels_commentaires"] = {}
     for k_r, _ in REFERENTIELS_META:
@@ -810,7 +805,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     poids = sec_meta["poids"]
     etalon_vals = sec_meta["etalon_scores"]
 
-    # --- CALCUL OBJECTIVÉ DES 5 PILIERS À T0 (50 % métriques factuelles + 50 % palier normatif) ---
     # Pilier 1 : Social & Humain
     p_soc_palier = palier_score_from_idx("social_qual", d["palier_social_idx"])
     ratio_kpi = min(1.20, max(0.25, s_float(d["kpi_metier_pct"]) / max(1.0, float(sec_meta["kpi_cible"]))))
@@ -822,7 +816,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     score_ter_quant = min(96.0, 20.0 + 0.45 * s_float(d["part_achats_locaux_pct"]) + 0.40 * s_float(d["part_activite_zone_prio_pct"]))
     terr_t0 = round(min(95.0, max(20.0, 0.50 * p_ter_palier + 0.50 * score_ter_quant)), 1)
 
-    # Pilier 3 : Environnement & Climat (100 % autonome par défaut, ou import externe si coché)
+    # Pilier 3 : Environnement & Climat
     if bool(d.get("importer_score_externe_env", False)):
         env_t0 = round(min(96.0, max(20.0, s_float(d["score_env_externe"]))), 1)
     else:
@@ -839,14 +833,14 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     score_gou_quant = min(95.0, pts_parite + pts_equite)
     gouv_t0 = round(min(95.0, max(20.0, 0.55 * p_gou_palier + 0.45 * score_gou_quant)), 1)
 
-    # Pilier 5 : Mesure & Traçabilité (ajusté selon la taille de la structure : principe de proportionnalité)
+    # Pilier 5 : Mesure & Traçabilité
     p_mes_palier = palier_score_from_idx("mesure_qual", d["palier_mesure_idx"])
     nb_ind = s_int(d["nb_indicateurs_suivis"], 5)
     cible_ind = 4 if taille_meta["code"] == "petite" else (8 if taille_meta["code"] == "moyenne" else 12)
     score_mes_quant = min(92.0, 25.0 + min(55.0, (nb_ind / float(cible_ind)) * 50.0) + (12.0 if d["preuves_validees"] else 0.0))
     mes_t0 = round(min(95.0, max(20.0, 0.55 * p_mes_palier + 0.45 * score_mes_quant + float(taille_meta["bonus_proportionnalite"]) * 0.5)), 1)
 
-    # --- EFFET DU PLAN D'ACTIONS ---
+    # Plan d'actions
     actions = d.get("actions_liste", [])
     capex_tot = round(sum(max(0.0, s_float(a.get("capex_ke"))) for a in actions), 1)
     opex_tot = round(sum(s_float(a.get("opex_ke_an")) for a in actions), 1)
@@ -874,7 +868,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         1,
     )
 
-    # --- GARANTIES FONDAMENTALES & COMMENTAIRES ---
+    # Garanties fondamentales & commentaires (clés sans apostrophe)
     red_flags: List[str] = []
     vigilances: List[str] = []
     nb_ko = 0
@@ -892,7 +886,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         rows_garanties.append({
             "Garantie fondamentale": meta_g["label"],
             "Statut": st_g,
-            "Commentaire / Constat de l'auditeur": obs_g,
+            "Commentaire auditeur": obs_g,
             "Risque en cas d'écart": meta_g["risque_ko"] if st_g != "Conforme" else "Maîtrisé",
         })
 
@@ -903,8 +897,9 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             vigilances.append("Co-financement / pari-passu à confirmer pour sécuriser l'effet de levier.")
 
     if mes_proj < float(taille_meta["cible_formalisme"]):
+        tai_court = d["taille_structure"].split(" (")[0]
         vigilances.append(
-            f"Système de reporting ({mes_proj:.0f}/100) inférieur au repère attendu pour le gabarit '{d['taille_structure'].split(' (')[0]}' ({taille_meta['cible_formalisme']:.0f}/100)."
+            f"Système de reporting ({mes_proj:.0f}/100) inférieur au repère attendu pour le gabarit '{tai_court}' ({taille_meta['cible_formalisme']:.0f}/100)."
         )
 
     cible_dir = s_float(d.get("cible_score_direction"), 75.0)
@@ -944,7 +939,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     score_final = min(59.0, score_avant_plafond) if plafond_actif else score_avant_plafond
     ecart_seuil = round(score_final - SEUIL_POSITIF, 1)
 
-    # --- TRADUCTION SUR LES 5 RÉFÉRENTIELS + COMMENTAIRES DE L'AUDITEUR ---
+    # Traduction sur les 5 référentiels + commentaires
     bcorp_eq = round(score_final * 1.38, 0)
     taxo_statut = (
         "Aligné (Contribution durable & DNSH respecté)"
@@ -979,7 +974,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Référentiel évalué": lbl_r,
             "Niveau / Score calculé": niv_r,
             "Justification automatique": lec_r,
-            "Commentaire de l'auditeur": obs_r,
+            "Commentaire auditeur": obs_r,
         })
 
     axes_5 = [
@@ -1090,25 +1085,31 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         + (" -> PLAFONNÉ À 59/100 pour non-conformité sur une garantie fondamentale." if plafond_actif else f" = {score_final:.1f}/100.")
     )
 
+    fam_court = d["famille_entite"].split(" (")[0]
+    tai_court_s = d["taille_structure"].split(" (")[0]
     synthese_retenir = (
-        f"• PÉRIMÈTRE & GABARIT : « {d['nom_cible']} » ({d['famille_entite'].split(' (')[0]} • {d['statut_juridique']} • {d['taille_structure'].split(' (')[0]}) située en {d['region']} ({d['localite_cp']}). Contexte : {d['contexte_intervention']} ({d['montant_operation_ke']:.0f} k€ / {d['besoin_global_ke']:.0f} k€).\n"
+        f"• PÉRIMÈTRE & GABARIT : « {d['nom_cible']} » ({fam_court} • {d['statut_juridique']} • {tai_court_s}) située en {d['region']} ({d['localite_cp']}). Contexte : {d['contexte_intervention']} ({d['montant_operation_ke']:.0f} k€ / {d['besoin_global_ke']:.0f} k€).\n"
         f"• LECTURE MULTI-RÉFÉRENTIELS : Note calibrée de {score_final:.1f}/100 (équivalent B-Corp : {bcorp_eq:.0f}/200) | Taxonomie UE : {taxo_statut} | Reporting : {csrd_vsme_niv} | ISO 26000 : {iso26000_niv}.\n"
         f"• SOCLE OPÉRATIONNEL & PLAN D'ACTIONS : {d['etp_totaux']:.0f} ETP, {d['volume_public_annuel']} personnes/usagers touchés par an ; KPI métier à {d['kpi_metier_pct']:.0f} %. Plan de {len(actions)} action(s) ({capex_tot:.0f} k€ CAPEX, {opex_tot:+.1f} k€/an OPEX).\n"
         f"• CONCLUSION : Avis « {statut} » ({len(red_flags)} point(s) bloquant(s), {len(vigilances)} point(s) de vigilance)."
     )
 
-    obs_gar_non_vides = [
-        f"  • {r['Garantie fondamentale']} [{r['Statut']}] : {r['Commentaire / Constat de l\'auditeur']}"
-        for r in rows_garanties
-        if r["Commentaire / Constat de l'auditeur"] != "Aucune observation particulière." or r["Statut"] != "Conforme"
-    ]
-    bloc_obs_gar = "\n".join(obs_gar_non_vides) if obs_gar_non_vides else "  • Garanties fondamentales conformes sans réserve particulière."
+    obs_gar_lignes = []
+    for r in rows_garanties:
+        g_lbl = r["Garantie fondamentale"]
+        g_sta = r["Statut"]
+        g_com = r["Commentaire auditeur"]
+        if g_com != "Aucune observation particulière." or g_sta != "Conforme":
+            obs_gar_lignes.append(f"  • {g_lbl} [{g_sta}] : {g_com}")
+    bloc_obs_gar = "\n".join(obs_gar_lignes) if obs_gar_lignes else "  • Garanties fondamentales conformes sans réserve particulière."
 
-    obs_ref_non_vides = [
-        f"  • {r['Référentiel évalué']} -> {r['Niveau / Score calculé']} | Note auditeur : {r['Commentaire de l\'auditeur']}"
-        for r in matrice_referentiels
-    ]
-    bloc_obs_ref = "\n".join(obs_ref_non_vides)
+    obs_ref_lignes = []
+    for r in matrice_referentiels:
+        r_lbl = r["Référentiel évalué"]
+        r_niv = r["Niveau / Score calculé"]
+        r_com = r["Commentaire auditeur"]
+        obs_ref_lignes.append(f"  • {r_lbl} -> {r_niv} | Note auditeur : {r_com}")
+    bloc_obs_ref = "\n".join(obs_ref_lignes)
 
     diag_defaut = (
         f"- Identité & Calibrage : {d['nom_cible']} ({d['statut_juridique']}), {d['secteur']}, {d['region']} ({d['localite_cp']}), gabarit {d['taille_structure']}.\n"
@@ -1226,7 +1227,7 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
     for g in b["rows_garanties"]:
         g_nom = html.escape(g["Garantie fondamentale"])
         g_st = html.escape(g["Statut"])
-        g_com = html.escape(g["Commentaire / Constat de l'auditeur"])
+        g_com = html.escape(g["Commentaire auditeur"])
         lignes_gar.append(f"<tr><td><strong>{g_nom}</strong></td><td><strong>{g_st}</strong></td><td>{g_com}</td></tr>")
     rows_gar_html = "".join(lignes_gar)
 
@@ -1235,7 +1236,7 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
         ref_nom = html.escape(r["Référentiel évalué"])
         ref_niv = html.escape(r["Niveau / Score calculé"])
         ref_lec = html.escape(r["Justification automatique"])
-        ref_obs = html.escape(r["Commentaire de l'auditeur"])
+        ref_obs = html.escape(r["Commentaire auditeur"])
         lignes_ref.append(
             f"<tr><td><strong>{ref_nom}</strong></td><td><strong>{ref_niv}</strong></td><td>{ref_lec}</td><td>{ref_obs}</td></tr>"
         )
@@ -1476,10 +1477,9 @@ else:
     b_top = evaluer_dossier_esg(d)
 
     etat_prv = "Preuves vérifiées" if d["preuves_validees"] else "Déclaratif à auditer"
-    sous_titre_d = (
-        f"{d['famille_entite'].split(' (')[0]} • {d['taille_structure'].split(' (')[0]} • "
-        f"{d['region']} ({d['localite_cp']}) • {etat_prv}"
-    )
+    fam_b = d["famille_entite"].split(" (")[0]
+    tai_b = d["taille_structure"].split(" (")[0]
+    sous_titre_d = f"{fam_b} • {tai_b} • {d['region']} ({d['localite_cp']}) • {etat_prv}"
     render_archetype_banner(
         titre=d["nom_cible"],
         sous_titre=sous_titre_d,
@@ -1548,13 +1548,16 @@ else:
         d["preuves_validees"] = r3c4.checkbox("Pièces justificatives vérifiées", value=bool(d["preuves_validees"]), key=f"t1_pv_{d['id']}")
 
         sec_meta = fam_meta["secteurs"][d["secteur"]]
+        expl_tai = GABARITS_TAILLE[d["taille_structure"]]["explication"]
+        pw_s = int(sec_meta["poids"]["social"] * 100)
+        pw_t = int(sec_meta["poids"]["territorial"] * 100)
+        pw_e = int(sec_meta["poids"]["env"] * 100)
+        pw_g = int(sec_meta["poids"]["gouv"] * 100)
+        pw_m = int(sec_meta["poids"]["mesure"] * 100)
         st.info(
-            f"**Effet du gabarit choisi :** {GABARITS_TAILLE[d['taille_structure']]['explication']}  \n"
-            f"**Pondération métier appliquée :** Social {int(sec_meta['poids']['social']*100)} % • "
-            f"Territorial {int(sec_meta['poids']['territorial']*100)} % • "
-            f"Environnement {int(sec_meta['poids']['env']*100)} % • "
-            f"Gouvernance {int(sec_meta['poids']['gouv']*100)} % • "
-            f"Mesure {int(sec_meta['poids']['mesure']*100)} %."
+            f"**Effet du gabarit choisi :** {expl_tai}  \n"
+            f"**Pondération métier appliquée :** Social {pw_s} % • Territorial {pw_t} % • "
+            f"Environnement {pw_e} % • Gouvernance {pw_g} % • Mesure {pw_m} %."
         )
 
         st.markdown("---")
@@ -1572,9 +1575,7 @@ else:
             key=f"t1_mode_{d['id']}",
         )
 
-        # ---------------------------------------------------------------------
         # MODE 2 : QUESTIONNAIRE D'ENTRETIEN GUIDÉ (10 QUESTIONS -> 5 PILIERS)
-        # ---------------------------------------------------------------------
         if d["mode_evaluation"] == MODES_EVALUATION_T1[1]:
             st.markdown("#### Questionnaire d'entretien structuré (2 questions factuelles par pilier)")
             st.caption("Sélectionnez les réponses correspondant à la réalité constatée de la structure, puis cliquez sur le bouton en bas pour calculer les 5 piliers.")
@@ -1657,13 +1658,10 @@ else:
                 st.success("Les 5 piliers ont été mis à jour à partir du questionnaire.")
                 st.rerun()
 
-        # ---------------------------------------------------------------------
-        # MODE 1 : LES 5 PILIERS EXPLICITES (DONNÉES STRUCTURE + PALIER OBJECTIF)
-        # ---------------------------------------------------------------------
+        # MODE 1 : LES 5 PILIERS EXPLICITES
         else:
             st.markdown("#### Saisie directe des 5 piliers (données propres à la structure + palier objectif 1 à 5)")
 
-            # PILIER 1
             st.markdown("##### Pilier 1 — Social & Humain")
             p1a, p1b, p1c, p1d = st.columns([0.8, 0.8, 1.0, 1.4])
             d["etp_totaux"] = p1a.number_input("Effectif (ETP)", min_value=0.0, value=float(d["etp_totaux"]), step=1.0, key=f"p1_etp_{d['id']}")
@@ -1676,7 +1674,6 @@ else:
             d["palier_social_idx"] = opts_soc.index(sel_psoc)
 
             st.markdown("---")
-            # PILIER 2
             st.markdown("##### Pilier 2 — Ancrage & Utilité Territoriale")
             p2a, p2b = st.columns(2)
             d["part_achats_locaux_pct"] = p2a.slider("Part des achats réalisés en France / localement / circuits courts / ESS (%)", 0.0, 100.0, float(d["part_achats_locaux_pct"]), 2.0, key=f"p2_ach_{d['id']}")
@@ -1686,7 +1683,6 @@ else:
             d["palier_territorial_idx"] = opts_ter.index(sel_pter)
 
             st.markdown("---")
-            # PILIER 3 (AUTONOME PAR DÉFAUT)
             st.markdown("##### Pilier 3 — Environnement, Climat & Ressources")
             if not d["importer_score_externe_env"]:
                 p3a, p3b = st.columns(2)
@@ -1706,7 +1702,6 @@ else:
                     d["score_env_externe"] = st.slider("Note environnementale externe retenue (/100)", 0.0, 100.0, float(d["score_env_externe"]), 0.5, key=f"p3_scext_{d['id']}")
 
             st.markdown("---")
-            # PILIER 4
             st.markdown("##### Pilier 4 — Gouvernance, Partage de la Valeur & Éthique")
             p4a, p4b = st.columns(2)
             d["part_femmes_instances_pct"] = p4a.slider("Part des femmes dans la direction / conseil / exécutif (%)", 0.0, 100.0, float(d["part_femmes_instances_pct"]), 2.0, key=f"p4_fem_{d['id']}")
@@ -1716,7 +1711,6 @@ else:
             d["palier_gouv_idx"] = opts_gou.index(sel_pgou)
 
             st.markdown("---")
-            # PILIER 5
             st.markdown("##### Pilier 5 — Mesure d'Impact, Reporting & Traçabilité")
             p5a, p5b = st.columns([1.0, 2.0])
             d["nb_indicateurs_suivis"] = p5a.number_input("Nombre d'indicateurs extra-financiers suivis annuellement", min_value=0, max_value=50, value=int(d["nb_indicateurs_suivis"]), step=1, key=f"p5_nbi_{d['id']}")
@@ -1725,13 +1719,14 @@ else:
             sel_pmes = st.selectbox("Palier objectif de reporting constaté :", opts_mes, index=int(d["palier_mesure_idx"]), key=f"p5_pal_{d['id']}")
             d["palier_mesure_idx"] = opts_mes.index(sel_pmes)
 
-        # Récapitulatif immédiat des 5 scores T0 en bas de l'Onglet 1
         b_t1 = evaluer_dossier_esg(d)
         st.markdown("---")
         st.markdown("#### Résumé instantané des 5 piliers à l'état initial (T0)")
         m_cols = st.columns(5)
         for idx_m, ax_m in enumerate(b_t1["axes_5"]):
-            m_cols[idx_m].metric(ax_m["Pilier"].split(" (")[0], f"{ax_m['T0 (/100)']:.1f} / 100")
+            lbl_m = ax_m["Pilier"].split(" (")[0]
+            val_m = ax_m["T0 (/100)"]
+            m_cols[idx_m].metric(lbl_m, f"{val_m:.1f} / 100")
 
     # -------------------------------------------------------------------------
     # ONGLET 2 : 4 GARANTIES COMMENTÉES + 5 RÉFÉRENTIELS COMMENTÉS
@@ -1774,14 +1769,17 @@ else:
         b_ref = evaluer_dossier_esg(d)
         for idx_r, (k_r, lbl_r) in enumerate(REFERENTIELS_META):
             row_info = b_ref["matrice_referentiels"][idx_r]
+            niv_calc = row_info["Niveau / Score calculé"]
+            just_calc = row_info["Justification automatique"]
+            titre_court = lbl_r.split(". ")[1]
             rc1, rc2 = st.columns([1.35, 1.85])
             with rc1:
                 st.markdown(f"**{lbl_r}**")
-                st.write(f"Positionnement : **{row_info['Niveau / Score calculé']}**")
-                st.caption(row_info["Justification automatique"])
+                st.write(f"Positionnement : **{niv_calc}**")
+                st.caption(just_calc)
             with rc2:
                 d["referentiels_commentaires"][k_r] = st.text_area(
-                    f"Commentaire / analyse spécifique ({lbl_r.split('. ')[1]})",
+                    f"Commentaire / analyse spécifique ({titre_court})",
                     value=str(d["referentiels_commentaires"].get(k_r, "")),
                     height=78,
                     placeholder="Inscrivez ici vos précisions méthodologiques, périmètre retenu ou attentes spécifiques du financeur…",
