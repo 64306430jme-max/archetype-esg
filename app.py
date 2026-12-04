@@ -181,7 +181,7 @@ LEXIQUE_ESG: List[Tuple[str, str, str]] = [
     (
         "Impact-washing",
         "Décalage manifeste entre l'ambition sociale ou environnementale revendiquée par une structure et la réalité des moyens, des processus et des résultats mesurés sur le terrain.",
-        "À retenir : Archétype ESG détecte automatiquement tout écart supérieur à 15 points entre la cible d'impact affichée et les actions réellement mises en œuvre.",
+        "À retenir : Archétype ESG détecte automatiquement tout écart supérieur à 12 points entre la cible d'impact affichée et les actions réellement mises en œuvre.",
     ),
 ]
 
@@ -384,7 +384,6 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d.setdefault("source_donnees", "Revue documentaire & entretiens dirigeants")
     d["horizon_ans"] = max(2, min(10, s_int(d.get("horizon_ans"), 5)))
 
-    # Métriques quantitatives d'impact à T0
     d["etp_totaux"] = s_float(d.get("etp_totaux"), 35.0)
     d["part_emplois_inclusifs_pct"] = s_float(d.get("part_emplois_inclusifs_pct"), 45.0)
     d["beneficiaires_annuels"] = max(1, s_int(d.get("beneficiaires_annuels"), 220))
@@ -393,18 +392,15 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d["heures_formation_sal_an"] = s_float(d.get("heures_formation_sal_an"), 21.0)
     d["ecart_salarial_ratio"] = s_float(d.get("ecart_salarial_ratio"), 4.2)
 
-    # Ancrage territorial
     d["implantation_prioritaire_pct"] = s_float(d.get("implantation_prioritaire_pct"), 65.0)
     d["achats_locaux_ess_pct"] = s_float(d.get("achats_locaux_ess_pct"), 55.0)
     d["accessibilite_tarifaire_pct"] = s_float(d.get("accessibilite_tarifaire_pct"), 70.0)
 
-    # Volet Environnement (passerelle Archétype Vert ou évaluation intégrée)
     d["utiliser_score_vert"] = bool(d.get("utiliser_score_vert", False))
     d["score_archetype_vert"] = s_float(d.get("score_archetype_vert"), 72.0)
     d["env_sobriete_energie_score"] = s_float(d.get("env_sobriete_energie_score"), 62.0)
     d["env_circularite_zan_score"] = s_float(d.get("env_circularite_zan_score"), 68.0)
 
-    # Gouvernance & Mesure
     d["maturite_gouvernance_pct"] = s_float(d.get("maturite_gouvernance_pct"), 70.0)
     d["maturite_reporting_pct"] = s_float(d.get("maturite_reporting_pct"), 55.0)
     d["cible_score_direction"] = s_float(d.get("cible_score_direction"), 78.0)
@@ -643,7 +639,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     poids = f_meta["poids"]
     etalon_vals = f_meta["etalon_scores"]
 
-    # 1. Calcul des 5 piliers à T0 (sur 100)
     ratio_kpi = min(1.25, max(0.2, s_float(d["kpi_sectoriel_val"]) / max(1.0, float(f_meta["kpi_cible"]))))
     bonus_parite = 8.0 if 40.0 <= s_float(d["part_femmes_codir_pct"]) <= 60.0 else (4.0 if s_float(d["part_femmes_codir_pct"]) >= 30.0 else 0.0)
     bonus_form = min(10.0, s_float(d["heures_formation_sal_an"]) * 0.35)
@@ -681,7 +676,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     preuves_ok = bool(d.get("preuves_validees", False))
     mes_t0 = min(95.0, max(20.0, 0.80 * s_float(d["maturite_reporting_pct"]) + (15.0 if preuves_ok else 0.0)))
 
-    # 2. Effet du Plan d'actions d'impact (avec amortissement réaliste)
     actions = d.get("actions_liste", [])
     capex_tot = round(sum(max(0.0, s_float(a.get("capex_ke"))) for a in actions), 1)
     opex_tot = round(sum(s_float(a.get("opex_ke_an")) for a in actions), 1)
@@ -715,7 +709,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         1,
     )
 
-    # 3. Contrôles des garanties fondamentales, Red Flags & Vigilances
     red_flags: List[str] = []
     vigilances: List[str] = []
     nb_ko, nb_part = 0, 0
@@ -750,12 +743,10 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     if cible_dir - score_proj_brut > 22.0 and len(actions) == 0:
         red_flags.append("Ambition extra-financière élevée affichée sans aucune action opérationnelle définie.")
 
-    # Suivi pluriannuel
     suivi_actif = bool(d.get("suivi_actif", False))
     suivi_comparatif: List[Dict[str, Any]] = []
     der_ecart_suivi = 0.0
     if suivi_actif:
-        horizon = max(2, s_int(d["horizon_ans"], 5))
         for idx_s, s_row in enumerate(d.get("suivi_3ans", []), start=1):
             if not bool(s_row.get("actif", False)):
                 continue
@@ -784,8 +775,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     score_final = min(59.0, score_avant_plafond) if plafond_actif else score_avant_plafond
     ecart_seuil = round(score_final - SEUIL_POSITIF, 1)
 
-    # 4. Traduction croisée sur les 5 grands référentiels (Lot 7 BDC 3 & 4)
-    bcorp_eq = round(score_final * 1.38, 0)  # Échelle /200 (65/100 -> ~90/200, 58/100 -> 80/200)
+    bcorp_eq = round(score_final * 1.38, 0)
     taxo_statut = (
         "Aligné (Contribution substantielle & DNSH vérifié)"
         if (d["gar_dnsh_taxonomie"] == "Conforme" and env_proj >= 65.0 and nb_ko == 0)
@@ -832,7 +822,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
 
     axes_5 = [
         {
-            "Pilier d'impact": f"1. Impact Social & Inclusion ({int(poids['social']*100)} %)",
+            "Pilier": f"1. Impact Social & Inclusion ({int(poids['social']*100)} %)",
             "Indicateurs clés": f"{f_meta['kpi_cle']} ({d['kpi_sectoriel_val']:.0f}%), emplois inclusifs ({d['part_emplois_inclusifs_pct']:.0f}%)",
             "T0 (/100)": round(soc_t0, 1),
             "Projeté (/100)": soc_proj,
@@ -840,7 +830,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Étalon 90+ (/100)": etalon_vals[0],
         },
         {
-            "Pilier d'impact": f"2. Ancrage & Utilité Territoriale ({int(poids['territorial']*100)} %)",
+            "Pilier": f"2. Ancrage & Utilité Territoriale ({int(poids['territorial']*100)} %)",
             "Indicateurs clés": f"Zones prioritaires QPV/ZRR ({d['implantation_prioritaire_pct']:.0f}%), achats locaux/ESS ({d['achats_locaux_ess_pct']:.0f}%)",
             "T0 (/100)": round(terr_t0, 1),
             "Projeté (/100)": terr_proj,
@@ -848,7 +838,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Étalon 90+ (/100)": etalon_vals[1],
         },
         {
-            "Pilier d'impact": f"3. Environnement & Taxonomie ({int(poids['env']*100)} %)",
+            "Pilier": f"3. Environnement & Taxonomie ({int(poids['env']*100)} %)",
             "Indicateurs clés": "Passerelle Archétype Vert" if d["utiliser_score_vert"] else "Sobriété énergétique, circularité & ZAN",
             "T0 (/100)": round(env_t0, 1),
             "Projeté (/100)": env_proj,
@@ -856,7 +846,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Étalon 90+ (/100)": etalon_vals[2],
         },
         {
-            "Pilier d'impact": f"4. Gouvernance ESS & Partage ({int(poids['gouv']*100)} %)",
+            "Pilier": f"4. Gouvernance ESS & Partage ({int(poids['gouv']*100)} %)",
             "Indicateurs clés": f"{d['statut_juridique']}, ratio salarial 1:{d['ecart_salarial_ratio']:.1f}",
             "T0 (/100)": round(gouv_t0, 1),
             "Projeté (/100)": gouv_proj,
@@ -864,7 +854,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Étalon 90+ (/100)": etalon_vals[3],
         },
         {
-            "Pilier d'impact": f"5. Mesure d'Impact & Preuves ({int(poids['mesure']*100)} %)",
+            "Pilier": f"5. Mesure d'Impact & Preuves ({int(poids['mesure']*100)} %)",
             "Indicateurs clés": f"Reporting VSME/CSRD ({d['maturite_reporting_pct']:.0f}%), preuves {'validées' if preuves_ok else 'à auditer'}",
             "T0 (/100)": round(mes_t0, 1),
             "Projeté (/100)": mes_proj,
@@ -905,7 +895,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     else:
         statut = "Défavorable / Non conforme"
 
-    # Trajectoire annuelle 100% numérique pour st.line_chart
     horizon = max(2, s_int(d["horizon_ans"], 5))
     rows_traj = []
     for y in range(0, horizon + 1):
@@ -1053,24 +1042,48 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
     filiere = html.escape(d["filiere"])
     statut_j = html.escape(d["statut_juridique"])
 
-    rows_ref = "".join(
-        f"<tr><td><strong>{html.escape(r['Référentiel réglementaire / normatif'])}</strong></td>"
-        f"<td><strong>{html.escape(r['Score / Niveau atteint'])}</strong></td>"
-        f"<td>{html.escape(r['Lecture analytique pour le comité'])}</td></tr>"
-        for r in b["matrice_referentiels"]
-    )
-    rows_axes = "".join(
-        f"<tr><td><strong>{html.escape(ax['Pilier d'impact'])}</strong><br><span style='color:#64748b;font-size:9.5px;'>{html.escape(ax['Indicateurs clés'])}</span></td>"
-        f"<td>{ax['T0 (/100)']:.1f}</td><td><strong>{ax['Projeté (/100)']:.1f}</strong> ({html.escape(ax['Évolution'])})</td>"
-        f"<td>{ax['Étalon 90+ (/100)']:.0f}</td></tr>"
-        for ax in b["axes_5"]
-    )
-    conds_html = "".join(
-        f"<li><strong>{'[OK]' if c['validee'] else '[NON]'} {html.escape(c['libelle'])}</strong> — {html.escape(c['detail'])}</li>"
-        for c in b["conditions_liste"]
-    )
+    lignes_ref = []
+    for r in b["matrice_referentiels"]:
+        ref_nom = html.escape(r["Référentiel réglementaire / normatif"])
+        ref_niv = html.escape(r["Score / Niveau atteint"])
+        ref_lec = html.escape(r["Lecture analytique pour le comité"])
+        lignes_ref.append(
+            f"<tr><td><strong>{ref_nom}</strong></td><td><strong>{ref_niv}</strong></td><td>{ref_lec}</td></tr>"
+        )
+    rows_ref = "".join(lignes_ref)
+
+    lignes_axes = []
+    for ax in b["axes_5"]:
+        p_nom = html.escape(ax["Pilier"])
+        p_ind = html.escape(ax["Indicateurs clés"])
+        p_evo = html.escape(ax["Évolution"])
+        v_t0 = ax["T0 (/100)"]
+        v_pr = ax["Projeté (/100)"]
+        v_et = ax["Étalon 90+ (/100)"]
+        lignes_axes.append(
+            "<tr>"
+            f"<td><strong>{p_nom}</strong><br><span class='muted'>{p_ind}</span></td>"
+            f"<td>{v_t0:.1f}</td>"
+            f"<td><strong>{v_pr:.1f}</strong> ({p_evo})</td>"
+            f"<td>{v_et:.0f}</td>"
+            "</tr>"
+        )
+    rows_axes = "".join(lignes_axes)
+
+    lignes_conds = []
+    for c in b["conditions_liste"]:
+        tag = "[OK]" if c["validee"] else "[NON]"
+        c_lib = html.escape(c["libelle"])
+        c_det = html.escape(c["detail"])
+        lignes_conds.append(f"<li><strong>{tag} {c_lib}</strong> — {c_det}</li>")
+    conds_html = "".join(lignes_conds)
+
     synthese_html = html.escape(b["synthese_retenir"]).replace("\n", "<br>")
     avis_html = "<br><br>".join(html.escape(p).replace("\n", "<br>") for p in b["avis_retenu"].split("\n\n"))
+    surtitre_hdr = html.escape(NOM_SOLUTION.upper())
+    statut_hdr = html.escape(b["statut"])
+    mention_ftr = html.escape(MENTION_IDENTITE)
+    date_jour = date.today().isoformat()
 
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Rapport d'Impact ESG — {nom}</title>
@@ -1079,6 +1092,7 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
   body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 18px; font-size: 11px; line-height: 1.4; }}
   .hdr {{ display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; border-left: 6px solid #38bdf8; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 12px; }}
   .box {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 10px; }}
+  .muted {{ color: #64748b; font-size: 9.5px; }}
   h2 {{ margin: 0 0 6px 0; font-size: 12px; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 10px; background: #fff; }}
   th, td {{ border: 1px solid #cbd5e1; padding: 5px; text-align: left; vertical-align: top; }}
@@ -1086,14 +1100,14 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
 </style></head><body>
   <div class="hdr">
     <div>
-      <div style="font-size:10px;color:#93c5fd;font-weight:700;text-transform:uppercase;">SÉRIE ARCHÉTYPE • {html.escape(NOM_SOLUTION.upper())} — RAPPORT D'IMPACT MULTI-RÉFÉRENTIELS</div>
+      <div style="font-size:10px;color:#93c5fd;font-weight:700;text-transform:uppercase;">SÉRIE ARCHÉTYPE • {surtitre_hdr} — RAPPORT D'IMPACT MULTI-RÉFÉRENTIELS</div>
       <div style="font-size:18px;font-weight:800;margin:3px 0;">{nom}</div>
       <div style="color:#dbeafe;">{statut_j} • {filiere} • Ticket : {d['ticket_cdc_ke']:.0f} k€ / {d['besoin_total_ke']:.0f} k€</div>
     </div>
     <div style="text-align:right;">
       <div style="font-size:22px;font-weight:800;">{b['score_final']:.1f} / 100</div>
       <div>Équivalent B-Corp : {b['bcorp_eq']:.0f} / 200</div>
-      <div style="font-weight:700;">Avis : {html.escape(b['statut'])}</div>
+      <div style="font-weight:700;">Avis : {statut_hdr}</div>
     </div>
   </div>
   <div class="box" style="background:#eff6ff;border-color:#93c5fd;">
@@ -1110,7 +1124,7 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
   </div>
   <div class="box"><h2>4 Conditions cumulatives de validation extra-financière</h2><ul>{conds_html}</ul></div>
   <div class="box" style="background:#fff;"><h2>Note d'avis expert pour le comité</h2><div>{avis_html}</div></div>
-  <div style="font-size:9.5px;color:#64748b;margin-top:10px;">{html.escape(MENTION_IDENTITE)} — Généré le {date.today().isoformat()}</div>
+  <div style="font-size:9.5px;color:#64748b;margin-top:10px;">{mention_ftr} — Généré le {date_jour}</div>
 </body></html>"""
 
 
@@ -1128,11 +1142,13 @@ if "active_esg_id" not in st.session_state:
     st.session_state.active_esg_id = st.session_state.dossiers_esg[0]["id"]
 
 sb_client = init_supabase_client()
+nom_sb = html.escape(NOM_SOLUTION)
+sig_sb = html.escape(SIGNATURE_SOLUTION)
 st.sidebar.markdown(
     "<div style='background:#1e3a8a;color:#fff;padding:12px 14px;border-radius:8px;border-left:4px solid #38bdf8;margin-bottom:10px;'>"
     "<div style='font-size:10px;color:#93c5fd;font-weight:700;letter-spacing:0.06em;'>SÉRIE ARCHÉTYPE</div>"
-    f"<div style='font-size:18px;font-weight:800;'>{html.escape(NOM_SOLUTION)}</div>"
-    f"<div style='font-size:11.5px;color:#dbeafe;margin-top:3px;'>{html.escape(SIGNATURE_SOLUTION)}</div>"
+    f"<div style='font-size:18px;font-weight:800;'>{nom_sb}</div>"
+    f"<div style='font-size:11.5px;color:#dbeafe;margin-top:3px;'>{sig_sb}</div>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -1260,9 +1276,10 @@ else:
     st.session_state.dossiers_esg[idx_d] = d
     b_top = evaluer_dossier_esg(d)
 
+    etat_prv = "Preuves vérifiées" if d["preuves_validees"] else "À auditer"
     sous_titre_d = (
         f"{d['statut_juridique']} • {d['filiere']} • {d['territoire']} • "
-        f"Ticket : {d['ticket_cdc_ke']:.0f} k€ / {d['besoin_total_ke']:.0f} k€ ({'Preuves vérifiées' if d['preuves_validees'] else 'À auditer'})"
+        f"Ticket : {d['ticket_cdc_ke']:.0f} k€ / {d['besoin_total_ke']:.0f} k€ ({etat_prv})"
     )
     render_archetype_banner(
         titre=d["nom_cible"],
@@ -1319,14 +1336,8 @@ else:
             d["etp_totaux"] = st.number_input("Effectif total actuel (ETP)", min_value=0.0, value=float(d["etp_totaux"]), step=2.0, key=f"e1_etp_{d['id']}")
             d["part_emplois_inclusifs_pct"] = st.slider("Part d'emplois en insertion / handicap / jeunes (%)", 0.0, 100.0, float(d["part_emplois_inclusifs_pct"]), 1.0, key=f"e1_inc_{d['id']}")
             d["beneficiaires_annuels"] = st.number_input("Nombre de bénéficiaires / apprenants / usagers par an", min_value=1, value=int(d["beneficiaires_annuels"]), step=20, key=f"e1_ben_{d['id']}")
-            d["kpi_sectoriel_val"] = st.slider(
-                f"{f_meta['kpi_cle']} (cible réf. : {f_meta['kpi_cible']:.0f}%)",
-                0.0,
-                100.0,
-                float(d["kpi_sectoriel_val"]),
-                1.0,
-                key=f"e1_kpi_{d['id']}",
-            )
+            kpi_lbl = f"{f_meta['kpi_cle']} (cible réf. : {f_meta['kpi_cible']:.0f}%)"
+            d["kpi_sectoriel_val"] = st.slider(kpi_lbl, 0.0, 100.0, float(d["kpi_sectoriel_val"]), 1.0, key=f"e1_kpi_{d['id']}")
             d["heures_formation_sal_an"] = st.number_input("Heures de formation / salarié / an", min_value=0.0, value=float(d["heures_formation_sal_an"]), step=2.0, key=f"e1_hf_{d['id']}")
 
         with col_t:
@@ -1549,10 +1560,11 @@ else:
             if d["suivi_actif"]:
                 for j in range(3):
                     rs = d["suivi_3ans"][j]
+                    ex_lbl = rs["Exercice"]
                     sc1, sc2, sc3 = st.columns([1.2, 1.2, 1.2])
-                    rs["actif"] = sc1.checkbox(rs["Exercice"], value=bool(rs["actif"]), key=f"e4_sa_{j}_{d['id']}")
-                    rs["score_constate"] = sc2.number_input(f"Score ESG constaté {rs['Exercice']} (/100)", 0.0, 100.0, float(rs["score_constate"]), 1.0, key=f"e4_ss_{j}_{d['id']}")
-                    rs["beneficiaires"] = sc3.number_input(f"Bénéficiaires constatés {rs['Exercice']}", 0, 500000, int(rs["beneficiaires"]), 20, key=f"e4_sb_{j}_{d['id']}")
+                    rs["actif"] = sc1.checkbox(ex_lbl, value=bool(rs["actif"]), key=f"e4_sa_{j}_{d['id']}")
+                    rs["score_constate"] = sc2.number_input(f"Score ESG constaté {ex_lbl} (/100)", 0.0, 100.0, float(rs["score_constate"]), 1.0, key=f"e4_ss_{j}_{d['id']}")
+                    rs["beneficiaires"] = sc3.number_input(f"Bénéficiaires constatés {ex_lbl}", 0, 500000, int(rs["beneficiaires"]), 20, key=f"e4_sb_{j}_{d['id']}")
                 b = evaluer_dossier_esg(d)
                 if b["suivi_comparatif"]:
                     st.dataframe(pd.DataFrame(b["suivi_comparatif"]), use_container_width=True)
@@ -1572,15 +1584,21 @@ else:
 
         st.markdown("---")
         st.subheader("Profil sur les 5 piliers d'impact (État initial T0 -> Projeté face à l'Étalon 90+)")
-        st.caption(f"Référentiel Étalon de la filière : **{b['f_meta']['etalon_nom']}** — {b['f_meta']['etalon_desc']}")
+        et_nom = b["f_meta"]["etalon_nom"]
+        et_dsc = b["f_meta"]["etalon_desc"]
+        st.caption(f"Référentiel Étalon de la filière : **{et_nom}** — {et_dsc}")
 
         ax_l, ax_r = st.columns([1.05, 1.15])
         with ax_l:
             for ax in b["axes_5"]:
+                pilier_lbl = ax["Pilier"]
+                v0 = ax["T0 (/100)"]
                 vp = ax["Projeté (/100)"]
+                ve = ax["Étalon 90+ (/100)"]
+                ev_str = ax["Évolution"]
                 st.markdown(
-                    f"**{ax['Pilier d\'impact']}**  \n"
-                    f"État T0 : `{ax['T0 (/100)']:.0f}/100` → **Projeté : `{vp:.0f}/100`** ({ax['Évolution']}) • *Étalon : `{ax['Étalon 90+ (/100)']:.0f}/100`*"
+                    f"**{pilier_lbl}**  \n"
+                    f"État T0 : `{v0:.0f}/100` → **Projeté : `{vp:.0f}/100`** ({ev_str}) • *Étalon : `{ve:.0f}/100`*"
                 )
                 st.progress(int(min(100, max(0, round(vp)))))
         with ax_r:
@@ -1601,7 +1619,10 @@ else:
         cc1, cc2 = st.columns(2)
         with cc1:
             for c in b["conditions_liste"]:
-                st.markdown(f"- {'✅' if c['validee'] else '❌'} **{c['libelle']}** — {c['detail']}")
+                ico = "✅" if c["validee"] else "❌"
+                c_lib = c["libelle"]
+                c_det = c["detail"]
+                st.markdown(f"- {ico} **{c_lib}** — {c_det}")
         with cc2:
             if b["red_flags"]:
                 for rf in b["red_flags"]:
