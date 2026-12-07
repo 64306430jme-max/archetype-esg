@@ -17,10 +17,13 @@ st.set_page_config(page_title="Archétype ESG — Audit Extra-Financier, Benchma
 
 NOM_SOLUTION = "Archétype ESG"
 SURTITRE_SERIE = "SÉRIE ARCHÉTYPE • ÉVALUATION EXTRA-FINANCIÈRE, BENCHMARK & MULTI-RÉFÉRENTIELS"
-SIGNATURE_SOLUTION = "Évaluer et situer la performance extra-financière des Entreprises, Collectivités et acteurs de l'ESS sur toute la France."
+SIGNATURE_SOLUTION = (
+    "Évaluer et situer la performance extra-financière des Entreprises, Collectivités et acteurs de l'ESS "
+    "sur toute la France — Livrables BDC 3 (Flash) & BDC 4 (Feuille de route N/N+1/N+2)."
+)
 MENTION_IDENTITE = (
     "Archétype ESG — Audit extra-financier, positionnement sectoriel & pilotage d'impact "
-    "(Entreprises privées, Collectivités territoriales & ESS) • Taxonomie UE, CSRD/VSME, ISO 26000, ODD & B-Corp."
+    "(Entreprises privées, Collectivités territoriales & ESS) • Taxonomie UE/DNSH, CSRD/VSME, ISO 26000, ODD, B-Corp & Passerelle IDR ESS."
 )
 SEUIL_POSITIF = 65.0
 
@@ -44,6 +47,12 @@ REGIONS_FRANCE = [
     "La Réunion",
     "Mayotte",
     "Échelle nationale / Multi-régions",
+]
+
+FORMATS_MISSION_ESG = [
+    "BDC 3 — Diagnostic extra-financier Flash (5 j/h) : socle resserré 5–8 KPI clés & outil de collecte léger",
+    "BDC 4 — Diagnostic Simple & Feuille de route (10 j/h) : plan d'impact chiffré & trajectoire N / N+1 / N+2",
+    "Mission hors accord-cadre — Audit RSE / ESG complet, Prêt à impact ou Rapport durable",
 ]
 
 GABARITS_TAILLE: Dict[str, Dict[str, Any]] = {
@@ -79,9 +88,9 @@ GABARITS_TAILLE: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Intégration de repères statistiques sectoriels français (Médiane des pairs vs Top 10 % Étalon)
 FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
     "Entreprise privée (TPE, PME, ETI, Industrie & Services)": {
+        "est_ess_cdc": False,
         "statuts": [
             "SAS / SARL / SA (société commerciale classique)",
             "Société à Mission (qualité statutaire loi PACTE)",
@@ -91,6 +100,10 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
         "secteurs": {
             "Industrie, Production, BTP & Logistique": {
                 "poids": {"social": 0.25, "territorial": 0.15, "env": 0.30, "gouv": 0.15, "mesure": 0.15},
+                "justification_poids": (
+                    "Poids prépondérant sur l'Environnement (30 % : énergie, décarbonation, déchets/circularité AGEC) "
+                    "et le Social (25 % : prévention AT/MP, compétences industrielles), complétés par l'ancrage, la gouvernance et la mesure (15 % chacun)."
+                ),
                 "kpi_label": "Taux de réduction de la sinistralité AT/MP & maintien en emploi durable (%)",
                 "kpi_cible": 70.0,
                 "odd_defaut": ["ODD 8 — Travail décent & croissance", "ODD 9 — Industrie & innovation durables", "ODD 12 — Production responsable"],
@@ -111,6 +124,10 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
             },
             "Services, Conseil, Numérique & Commerce": {
                 "poids": {"social": 0.30, "territorial": 0.15, "env": 0.20, "gouv": 0.20, "mesure": 0.15},
+                "justification_poids": (
+                    "Activité immatérielle à fort capital humain : primauté au Social (30 % : formation, parité, fidélisation) "
+                    "et à la Gouvernance/éthique des affaires (20 %), devant l'empreinte numérique/tertiaire (20 %)."
+                ),
                 "kpi_label": "Taux de rétention, accès à la formation qualifiante & parité (%)",
                 "kpi_cible": 75.0,
                 "odd_defaut": ["ODD 8 — Travail décent & croissance", "ODD 5 — Égalité entre les sexes", "ODD 13 — Action climatique"],
@@ -138,6 +155,7 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
         ],
     },
     "Collectivité territoriale & Acteur public local": {
+        "est_ess_cdc": False,
         "statuts": [
             "Commune / Ville",
             "EPCI (Communauté de communes, Agglomération, Métropole)",
@@ -147,6 +165,10 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
         "secteurs": {
             "Services publics locaux, Aménagement & Équipements": {
                 "poids": {"social": 0.25, "territorial": 0.30, "env": 0.25, "gouv": 0.10, "mesure": 0.10},
+                "justification_poids": (
+                    "Mission d'intérêt général local : l'Ancrage territorial & accessibilité (30 %), la Transition écologique/Budget Vert (25 %) "
+                    "et le Social/clauses d'insertion (25 %) représentent 80 % de la matérialité."
+                ),
                 "kpi_label": "Taux d'accès aux services publics de proximité & clauses d'insertion (%)",
                 "kpi_cible": 70.0,
                 "odd_defaut": ["ODD 11 — Villes & communautés durables", "ODD 13 — Action climatique", "ODD 10 — Réduction des inégalités"],
@@ -167,6 +189,10 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
             },
             "Cohésion sociale, Santé de proximité & Éducation": {
                 "poids": {"social": 0.35, "territorial": 0.30, "env": 0.15, "gouv": 0.10, "mesure": 0.10},
+                "justification_poids": (
+                    "Services directs aux populations : impact Social sur les publics fragiles (35 %) et Couverture territoriale "
+                    "des zones sous-dotées (30 %) dominent l'évaluation."
+                ),
                 "kpi_label": "Taux de couverture des publics prioritaires / fragiles du territoire (%)",
                 "kpi_cible": 75.0,
                 "odd_defaut": ["ODD 3 — Bonne santé & bien-être", "ODD 4 — Éducation de qualité", "ODD 10 — Réduction des inégalités"],
@@ -193,6 +219,7 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
         ],
     },
     "Structure ESS, Formation & Association (dont périmètre CDC)": {
+        "est_ess_cdc": True,
         "statuts": [
             "Association loi 1901 (avec activité économique)",
             "SCIC / SCOP (Société coopérative)",
@@ -203,6 +230,10 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
         "secteurs": {
             "Inclusion dans l'emploi (SIAE, EA, ESAT, STPA)": {
                 "poids": {"social": 0.35, "territorial": 0.20, "env": 0.15, "gouv": 0.15, "mesure": 0.15},
+                "justification_poids": (
+                    "Cœur d'utilité sociale ESS (Lot 7) : parcours d'insertion et sorties dynamiques (Social 35 %) + maillage QPV/ZRR "
+                    "(Territorial 20 %), complétés par l'économie circulaire/réemploi (15 %), la gouvernance ESUS (15 %) et le suivi des cohortes (15 %)."
+                ),
                 "kpi_label": "Taux de sorties dynamiques vers l'emploi durable ou qualifiant (%)",
                 "kpi_cible": 62.0,
                 "odd_defaut": ["ODD 8 — Travail décent & croissance", "ODD 10 — Réduction des inégalités", "ODD 4 — Éducation de qualité"],
@@ -223,9 +254,13 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
             },
             "Formation professionnelle & Compétences": {
                 "poids": {"social": 0.35, "territorial": 0.20, "env": 0.10, "gouv": 0.15, "mesure": 0.20},
+                "justification_poids": (
+                    "Priorité à l'impact d'employabilité/certification (Social 35 %, ODD 4 & 8), à la traçabilité Qualiopi/InserJeunes "
+                    "(Mesure 20 %) et à la réponse aux métiers en tension locaux (Territorial 20 %)."
+                ),
                 "kpi_label": "Taux d'insertion professionnelle ou certification à 6 mois (%)",
                 "kpi_cible": 75.0,
-                "odd_defaut": ["ODD 4 — Éducation de qualité", "ODD 8 — Travail décent & croissance", "ODD 5 — Égalité entre les sexes"],
+                "odd_defaut": ["ODD 4 — Éducation de qualité", "ODD 8 — Travail décent & croissance", "ODD 10 — Réduction des inégalités"],
                 "etalon_nom": "Top 10 % — Organisme / CFA Inclusif certifié Qualiopi sans réserve",
                 "etalon_scores": [93.0, 86.0, 80.0, 88.0, 94.0],
                 "mediane_nom": "Médiane Organismes de Formation & CFA (repères France Compétences / DARES)",
@@ -243,9 +278,13 @@ FAMILLES_ENTITES: Dict[str, Dict[str, Any]] = {
             },
             "Tiers-lieux, Petite enfance, Handicap & Foncières solidaires": {
                 "poids": {"social": 0.30, "territorial": 0.25, "env": 0.20, "gouv": 0.15, "mesure": 0.10},
+                "justification_poids": (
+                    "Équipements d'ancrage social et immobilier solidaire : accessibilité sociale/reste à charge (30 %), "
+                    "revitalisation territoriale QPV/ruralité (25 %) et sobriété énergétique/foncière du bâti (20 %)."
+                ),
                 "kpi_label": "Part de bénéficiaires fragiles / QPV / zones rurales accompagnés (%)",
                 "kpi_cible": 55.0,
-                "odd_defaut": ["ODD 11 — Villes & communautés durables", "ODD 3 — Bonne santé & bien-être", "ODD 10 — Réduction des inégalités"],
+                "odd_defaut": ["ODD 10 — Réduction des inégalités", "ODD 11 — Villes & communautés durables", "ODD 3 — Bonne santé & bien-être"],
                 "etalon_nom": "Top 10 % — SCIC / Foncière Solidaire ESUS à gouvernance partagée",
                 "etalon_scores": [91.0, 92.0, 88.0, 91.0, 86.0],
                 "mediane_nom": "Médiane Associations, Tiers-lieux & Médico-social (France Tiers-Lieux / ESS France)",
@@ -331,7 +370,7 @@ LISTE_ODD = [
 CONTROLES_GARANTIES = {
     "gar_objet_lucrativite": {
         "label": "1. Cohérence de l'objet social, utilité collective & partage équilibré de la valeur",
-        "desc": "Pour l'ESS : respect des principes ESS/ESUS. Pour les Entreprises : équilibre du partage de la valeur et loyauté des pratiques. Pour les Collectivités : intérêt général et équité d'accès.",
+        "desc": "Pour l'ESS : respect des principes ESS/ESUS (lucrativité encadrée, réserves impartageables). Pour les Entreprises : partage équilibré de la valeur. Pour les Collectivités : intérêt général.",
         "risque_ko": "Remise en cause de l'éligibilité aux financements dédiés (ESS, prêts à impact, dotations) ou risque d'image.",
     },
     "gar_dnsh_taxonomie": {
@@ -351,13 +390,14 @@ CONTROLES_GARANTIES = {
     },
 }
 
-REFERENTIELS_META = [
+REFERENTIELS_META_BASE = [
     ("ref_taxonomie", "1. Taxonomie européenne & DNSH"),
     ("ref_csrd_vsme", "2. CSRD & Norme volontaire VSME (PME / ESS)"),
     ("ref_iso26000", "3. Norme internationale ISO 26000 (RSO)"),
     ("ref_bcorp", "4. Référentiel B-Corp (BIA sur 200 pts)"),
     ("ref_odd", "5. Objectifs de Développement Durable (ODD — ONU)"),
 ]
+CLE_REF_IDR = ("ref_idr_ess", "6. Passerelle Grille IDR ESS & Critères ESUS (pré-alimentation comité CDC)")
 
 ACTIONS_IMPACT_TYPES = [
     "Structuration gouvernance, comité RSE/impact & reporting VSME (0 € CAPEX — organisationnel)",
@@ -383,46 +423,77 @@ TABLE_ECHELLE_BCORP = [
     {"Score sur 200 (BIA)": "130+ / 200", "Repère international B Lab": "Pionniers régénératifs mondiaux", "Interprétation": "Création de valeur sociale et écologique maximale sur les 5 domaines."},
 ]
 
+TABLE_FORMULES_ESG = [
+    {
+        "Bloc": "1. Pilier Social & Humain",
+        "Formule exacte": "Soc_T0 = 50 % × Palier_RH (20..95) + 50 % × min(96, min(1.2, KPI_métier / Cible_Top10) × 62 + min(28, %Emplois_inclusifs × 0.45))",
+        "Règle / Seuil": "Combine l'indicateur d'impact cœur de métier, la part d'emplois inclusifs/cibles et le palier factuel RH.",
+    },
+    {
+        "Bloc": "2. Pilier Ancrage Territorial",
+        "Formule exacte": "Terr_T0 = 50 % × Palier_Terr (20..95) + 50 % × min(96, 20 + 0.45 × %Achats_locaux + 0.40 × %Zones_prioritaires_QPV_ZRR)",
+        "Règle / Seuil": "Mesure les circuits courts/achats responsables et le ciblage des géographies prioritaires (QPV, ruralité).",
+    },
+    {
+        "Bloc": "3. Pilier Environnement & Climat",
+        "Formule exacte": "Env_T0 = 50 % × Palier_Env (20..95) + 50 % × min(96, 18 + 0.42 × %Sobriété_EnR + 0.45 × %Valorisation_matière) [ou import audit externe]",
+        "Règle / Seuil": "Articulé avec le contrôle bloquant DNSH (Taxonomie UE) et l'objectif Loi AGEC (>= 70 % valorisation).",
+    },
+    {
+        "Bloc": "4. Pilier Gouvernance & Éthique",
+        "Formule exacte": "Gouv_T0 = 55 % × Palier_Gouv (20..95) + 45 % × (Pts_Parité [45 si 40-60 %] + Pts_Équité_salariale [48 si <=1:5, 36 si <=1:8, 22 si <=1:15])",
+        "Règle / Seuil": "Intègre la parité des instances et l'encadrement des écarts de rémunération (repère ESUS / Loi 2014).",
+    },
+    {
+        "Bloc": "5. Pilier Mesure & Proportionnalité",
+        "Formule exacte": "Mes_T0 = 55 % × Palier_Mesure + 45 % × min(92, 25 + min(55, Nb_KPI / Cible_taille × 50) + 12 si preuves) + 0.5 × Bonus_proportionnalité",
+        "Règle / Seuil": "Cible adaptée à la taille : 4 KPI (TPE/asso locale, cible 45), 8 KPI (PME/EPCI, cible 65), 12 KPI (Grande, cible 80).",
+    },
+    {
+        "Bloc": "6. Projection, Abattements & Verrou",
+        "Formule exacte": "Pilier_proj = min(96, Pilier_T0 + 0.85 × Gains_actions) ; Score_final = Somme(w_i × Pilier_proj) - 10×RedFlags - min(10, 2×Vigilances) - (4 si non vérifié)",
+        "Règle / Seuil": "Seuil Positif >= 65/100. Verrou à 59/100 si une des 4 garanties fondamentales est 'Non conforme'. Éq. B-Corp = Score × 1,38.",
+    },
+]
+
+TABLE_SOURCES_ESG = [
+    {
+        "Domaine": "Médianes sociales, emploi & formation",
+        "Sources publiques de référence": "DARES (bilans IAE, sinistralité, égalité F/H), France Compétences, InserJeunes, ASP, DREES",
+        "Statut méthodologique & Clause de transparence": "Repères médians nationaux de cadrage permettant de situer objectivement l'entité face à ses pairs.",
+    },
+    {
+        "Domaine": "Environnement, énergie & collectivités",
+        "Sources publiques de référence": "ADEME (Base Empreinte, Déchets, Territoire Engagé), I4CE (Budget Vert), OECP (SPASER), Taxonomie UE (Règl. 2020/852)",
+        "Statut méthodologique & Clause de transparence": "Référentiels publics utilisés pour le contrôle DNSH et l'étalonnage territorial/environnemental.",
+    },
+    {
+        "Domaine": "Référentiels RSE, PME & ESS",
+        "Sources publiques de référence": "EFRAG (Norme volontaire PME VSME / CSRD), ISO 26000, Loi ESS 2014 / critères ESUS, B Lab (BIA /200), ONU (ODD 4, 8, 10)",
+        "Statut méthodologique & Clause de transparence": "Traduction analytique multi-référentiels (l'équivalent B-Corp et la passerelle IDR ESS sont des aides à la décision et non des certifications officielles).",
+    },
+]
+
 LEXIQUE_ESG: List[Tuple[str, str, str]] = [
     (
         "Seuil ESG de validation (65 / 100) & Verrou de conformité (59 / 100)",
-        "Dans la Série Archétype, 65/100 constitue la barre à partir de laquelle les fondamentaux extra-financiers valident un avis Positif. En revanche, si l'une des 4 garanties fondamentales (DNSH, droit social, probité, objet social) est Non conforme, le score est plafonné à 59/100.",
+        "Dans la Série Archétype, 65/100 constitue la barre à partir de laquelle les fondamentaux extra-financiers valident un avis Positif. Si l'une des 4 garanties fondamentales (DNSH, droit social, probité, objet social) est Non conforme, le score est plafonné à 59/100.",
         "À retenir : une excellente performance sociale ne compense jamais une infraction grave au droit du travail, à l'éthique ou à l'environnement.",
     ),
     (
-        "Équivalent B-Corp (/ 200 points) — Pourquoi une échelle sur 200 ?",
-        "Le standard international B-Corp (B Impact Assessment) est noté sur 200 points : une entreprise ordinaire obtient en moyenne 50,9/200 et le seuil minimum de certification est fixé à 80/200. Archétype ESG convertit votre score (/100 × 1,38) sur cette échelle reconnue par les investisseurs.",
-        "À retenir : le terme 'Équivalent B-Corp' situe l'exigence du modèle face au seuil de 80/200, sans prétendre délivrer la certification officielle réservée à B Lab.",
+        "Passerelle Grille IDR ESS (conditionnelle périmètre CDC — Lot 7)",
+        "Activée uniquement pour les structures de l'ESS, cette passerelle synthétise les 5 dimensions clés examinées en comité Banque des Territoires (utilité sociale, ancrage QPV/ZRR, gouvernance partagée, lucrativité/écarts salariaux encadrés, transition écologique/DNSH).",
+        "À retenir : il s'agit d'un outil de pré-alimentation du dossier d'investissement, sans se substituer à la cotation interne officielle de la CDC.",
     ),
     (
-        "Médiane sectorielle des pairs vs Profil Étalon (90+)",
-        "Chaque dossier est comparé à deux repères issus des statistiques publiques françaises (INSEE, DARES, DREES, ADEME, ESS France, OECP) : 1) la Médiane observée sur les structures comparables du même secteur, et 2) le Top 10 % des acteurs exemplaires (Étalon 90+).",
-        "À retenir : comparer une PME ou association uniquement au Top 10 % serait décourageant ; la médiane sectorielle montre immédiatement si elle fait mieux que ses pairs.",
+        "Formats Lot 7 : BDC 3 (Flash — 5-8 KPI) vs BDC 4 (Simple — Trajectoire N / N+1 / N+2)",
+        "Le BDC 3 Flash cible un socle opérationnel léger de 5 à 8 indicateurs clés immédiatement collectables ; le BDC 4 Simple déploie la feuille de route d'impact complète et le suivi pluriannuel sur 3 exercices.",
+        "À retenir : le kit des 6 KPI prioritaires est généré automatiquement dans l'Onglet 4 et dans l'export Excel ouvert (.xlsx).",
     ),
     (
-        "Effectif interne (ETP) vs Portée externe annuelle (Public touché)",
-        "L'effectif en ETP mesure l'emploi direct créé par la structure, tandis que le volume annuel touché comptabilise les bénéficiaires accompagnés (ESS/formation), les habitants usagers (collectivité) ou les clients servis (entreprise).",
-        "À retenir : croiser ces deux grandeurs permet d'apprécier l'effet démultiplicateur social ou territorial de l'organisation.",
-    ),
-    (
-        "Comment sont objectivés les scores sur 100 (zéro pourcentage arbitraire) ?",
-        "Chaque pilier combine 50 % d'indicateurs chiffrés vérifiables (taux métier, achats locaux, valorisation déchets, parité, ratio salarial, nombre de KPI) et 50 % d'échelle normative à 5 paliers explicites (20, 40, 60, 80 et 95 points).",
-        "À retenir : passer d'un palier au suivant suppose un élément factuel vérifiable (charte appliquée, accord signé, bilan mesuré ou audit tiers).",
-    ),
-    (
-        "Principe de proportionnalité selon la taille (TPE / PME / Grande structure)",
-        "Les exigences de formalisme documentaire (pilier 5) s'adaptent automatiquement au gabarit : 4 indicateurs suivis suffisent à une TPE/association locale (cible 45/100), contre 8 en PME/EPCI (cible 65/100) et 12+ en grande structure (cible 80/100).",
-        "À retenir : on évalue la sincérité de l'action proportionnellement aux moyens administratifs disponibles.",
-    ),
-    (
-        "Taxonomie européenne & Principe DNSH",
-        "Grille réglementaire de l'Union européenne exigeant qu'une activité contribue durablement à un objectif écologique ou social sans causer de préjudice important (Do No Significant Harm) sur le climat, l'eau, la circularité, la pollution ou la biodiversité.",
-        "À retenir : critère incontournable des banques, de Bpifrance et de la Banque des Territoires pour accorder des financements verts ou à impact.",
-    ),
-    (
-        "CSRD, Norme volontaire PME (VSME) & ISO 26000",
-        "La CSRD impose un reporting normé aux grandes entreprises ; la norme VSME (EFRAG) en est la version légère officielle pour les PME et l'ESS ; l'ISO 26000 structure la démarche autour de 7 piliers sociétaux et territoriaux.",
-        "À retenir : adopter la trame VSME permet à une PME ou structure ESS de répondre aux demandes des financeurs et grands donneurs d'ordres sans lourdeur excessive.",
+        "Équivalent B-Corp (/ 200 points) & Norme volontaire PME VSME",
+        "Le score sur 100 est traduit sur l'échelle internationale B-Corp (/200, seuil à 80/200, moyenne mondiale à 50,9) et articulé avec la norme européenne VSME (EFRAG) adaptée aux TPE/PME et acteurs de l'ESS.",
+        "À retenir : permet de dialoguer avec tous les co-financeurs (banques, fonds à impact, collectivités, CDC) sans surcharge administrative.",
     ),
 ]
 
@@ -603,6 +674,23 @@ def palier_score_from_idx(cle: str, idx: int) -> float:
     return float(lst[i_clean][1])
 
 
+def normaliser_poids_esg(raw_p: Dict[str, Any], defaut_p: Dict[str, float]) -> Dict[str, float]:
+    cles = ["social", "territorial", "env", "gouv", "mesure"]
+    vals = [max(0.0, s_float(raw_p.get(k), defaut_p[k])) for k in cles]
+    somme = sum(vals)
+    if somme <= 0.0:
+        return dict(defaut_p)
+    return {k: round(vals[i] / somme, 4) for i, k in enumerate(cles)}
+
+
+def referentiels_actifs_pour_dossier(d: Dict[str, Any]) -> List[Tuple[str, str]]:
+    fam_meta = FAMILLES_ENTITES[d["famille_entite"]]
+    refs = list(REFERENTIELS_META_BASE)
+    if bool(fam_meta.get("est_ess_cdc", False)):
+        refs.append(CLE_REF_IDR)
+    return refs
+
+
 def default_suivi_esg(score_base: float, volume_base: int) -> List[Dict[str, Any]]:
     return [
         {"Exercice": "Année N (T+1)", "actif": True, "score_constate": round(min(96.0, score_base + 4.0), 1), "volume_impact": int(volume_base * 1.08)},
@@ -621,6 +709,9 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
         d["famille_entite"] = familles[2] if d.get("filiere") else familles[0]
     fam_meta = FAMILLES_ENTITES[d["famille_entite"]]
 
+    if d.get("format_mission") not in FORMATS_MISSION_ESG:
+        d["format_mission"] = FORMATS_MISSION_ESG[1] if fam_meta.get("est_ess_cdc") else FORMATS_MISSION_ESG[2]
+
     secteurs = list(fam_meta["secteurs"].keys())
     if d.get("secteur") not in secteurs:
         d["secteur"] = secteurs[0]
@@ -638,6 +729,10 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     if d.get("region") not in REGIONS_FRANCE:
         d["region"] = "Auvergne-Rhône-Alpes"
     d.setdefault("localite_cp", "69000 — Lyon")
+
+    d["poids_personnalises"] = bool(d.get("poids_personnalises", False))
+    d["poids_custom"] = normaliser_poids_esg(d.get("poids_custom", {}), sec_meta["poids"])
+    d.setdefault("motif_poids_custom", "")
 
     d["montant_operation_ke"] = s_float(d.get("montant_operation_ke", d.get("ticket_cdc_ke", 350.0)), 350.0)
     d["besoin_global_ke"] = s_float(d.get("besoin_global_ke", d.get("besoin_total_ke", 900.0)), 900.0)
@@ -686,13 +781,14 @@ def sanitize_dossier_esg(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
 
     if not isinstance(d.get("referentiels_commentaires"), dict):
         d["referentiels_commentaires"] = {}
-    for k_r, _ in REFERENTIELS_META:
+    for k_r, _ in list(REFERENTIELS_META_BASE) + [CLE_REF_IDR]:
         d["referentiels_commentaires"].setdefault(k_r, "")
 
     if not isinstance(d.get("actions_liste"), list):
         d["actions_liste"] = []
 
-    d["suivi_actif"] = bool(d.get("suivi_actif", False))
+    est_bdc4 = d["format_mission"].startswith("BDC 4")
+    d["suivi_actif"] = bool(d.get("suivi_actif", est_bdc4))
     defs_s = default_suivi_esg(68.0, d["volume_public_annuel"])
     suivi_in = d.get("suivi_3ans")
     if not isinstance(suivi_in, list) or len(suivi_in) != 3:
@@ -720,9 +816,59 @@ def default_dossiers_esg() -> List[Dict[str, Any]]:
     tailles = list(GABARITS_TAILLE.keys())
     raw_list = [
         {
+            "id": "esg-ess-hdf",
+            "nom_cible": "SCIC ESUS Passerelle Compétences & Insertion (Lot 7 — BDC 4)",
+            "famille_entite": fams[2],
+            "format_mission": FORMATS_MISSION_ESG[1],
+            "secteur": "Inclusion dans l'emploi (SIAE, EA, ESAT, STPA)",
+            "statut_juridique": "SAS / Structure agréée ESUS",
+            "taille_structure": tailles[0],
+            "region": "Hauts-de-France",
+            "localite_cp": "62300 — Lens (QPV)",
+            "contexte_intervention": "Quasi-fonds propres (Titres participatifs, Titres associatifs, OC, Prêt subordonné)",
+            "montant_operation_ke": 300.0,
+            "besoin_global_ke": 750.0,
+            "cofinancement_valide": True,
+            "preuves_validees": True,
+            "source_donnees": "Agrément ESUS, bilans ASP sorties dynamiques & comptes certifiés",
+            "etp_totaux": 19.0,
+            "part_emplois_cibles_pct": 68.0,
+            "volume_public_annuel": 140,
+            "kpi_metier_pct": 64.0,
+            "palier_social_idx": 4,
+            "part_achats_locaux_pct": 70.0,
+            "part_activite_zone_prio_pct": 85.0,
+            "palier_territorial_idx": 4,
+            "part_energie_sobre_enr_pct": 55.0,
+            "taux_valorisation_matiere_pct": 84.0,
+            "palier_env_idx": 3,
+            "part_femmes_instances_pct": 55.0,
+            "ratio_equite_salariale": 3.4,
+            "palier_gouv_idx": 3,
+            "nb_indicateurs_suivis": 7,
+            "palier_mesure_idx": 2,
+            "cible_score_direction": 82.0,
+            "suivi_actif": True,
+            "actions_liste": [
+                {
+                    "intitule": "Suivi longitudinal des bénéficiaires à 12 mois & comité d'impact (0 € CAPEX)",
+                    "categorie": ACTIONS_IMPACT_TYPES[0],
+                    "capex_ke": 0.0,
+                    "opex_ke_an": 0.0,
+                    "gain_social": 4.0,
+                    "gain_terr": 3.0,
+                    "gain_env": 0.0,
+                    "gain_gouv": 8.0,
+                    "gain_mesure": 16.0,
+                    "echeance": "6 mois",
+                }
+            ],
+        },
+        {
             "id": "esg-pme-aura",
             "nom_cible": "SAS Alpes Éco-Composants (PME Industrielle)",
             "famille_entite": fams[0],
+            "format_mission": FORMATS_MISSION_ESG[2],
             "secteur": "Industrie, Production, BTP & Logistique",
             "statut_juridique": "Société à Mission (qualité statutaire loi PACTE)",
             "taille_structure": tailles[1],
@@ -776,6 +922,7 @@ def default_dossiers_esg() -> List[Dict[str, Any]]:
             "id": "esg-collectivite-na",
             "nom_cible": "Communauté de Communes Val de Garonne (EPCI)",
             "famille_entite": fams[1],
+            "format_mission": FORMATS_MISSION_ESG[2],
             "secteur": "Services publics locaux, Aménagement & Équipements",
             "statut_juridique": "EPCI (Communauté de communes, Agglomération, Métropole)",
             "taille_structure": tailles[1],
@@ -815,53 +962,6 @@ def default_dossiers_esg() -> List[Dict[str, Any]]:
                     "gain_env": 5.0,
                     "gain_gouv": 4.0,
                     "gain_mesure": 6.0,
-                    "echeance": "6 mois",
-                }
-            ],
-        },
-        {
-            "id": "esg-ess-hdf",
-            "nom_cible": "SCIC ESUS Passerelle Compétences & Insertion",
-            "famille_entite": fams[2],
-            "secteur": "Inclusion dans l'emploi (SIAE, EA, ESAT, STPA)",
-            "statut_juridique": "SAS / Structure agréée ESUS",
-            "taille_structure": tailles[0],
-            "region": "Hauts-de-France",
-            "localite_cp": "62300 — Lens (QPV)",
-            "contexte_intervention": "Quasi-fonds propres (Titres participatifs, Titres associatifs, OC, Prêt subordonné)",
-            "montant_operation_ke": 300.0,
-            "besoin_global_ke": 750.0,
-            "cofinancement_valide": True,
-            "preuves_validees": True,
-            "source_donnees": "Agrément ESUS, bilans ASP sorties dynamiques & comptes certifiés",
-            "etp_totaux": 19.0,
-            "part_emplois_cibles_pct": 68.0,
-            "volume_public_annuel": 140,
-            "kpi_metier_pct": 64.0,
-            "palier_social_idx": 4,
-            "part_achats_locaux_pct": 70.0,
-            "part_activite_zone_prio_pct": 85.0,
-            "palier_territorial_idx": 4,
-            "part_energie_sobre_enr_pct": 55.0,
-            "taux_valorisation_matiere_pct": 84.0,
-            "palier_env_idx": 3,
-            "part_femmes_instances_pct": 55.0,
-            "ratio_equite_salariale": 3.4,
-            "palier_gouv_idx": 3,
-            "nb_indicateurs_suivis": 7,
-            "palier_mesure_idx": 2,
-            "cible_score_direction": 82.0,
-            "actions_liste": [
-                {
-                    "intitule": "Suivi longitudinal des bénéficiaires à 12 mois & comité d'impact (0 € CAPEX)",
-                    "categorie": ACTIONS_IMPACT_TYPES[0],
-                    "capex_ke": 0.0,
-                    "opex_ke_an": 0.0,
-                    "gain_social": 4.0,
-                    "gain_terr": 3.0,
-                    "gain_env": 0.0,
-                    "gain_gouv": 8.0,
-                    "gain_mesure": 16.0,
                     "echeance": "6 mois",
                 }
             ],
@@ -910,18 +1010,19 @@ def save_esg_to_supabase(client: Any, dossier: Dict[str, Any], b: Dict[str, Any]
 
 
 # =============================================================================
-# MOTEUR D'ÉVALUATION OBJECTIVÉ + BENCHMARK DES PAIRS FRANÇAIS
+# MOTEUR D'ÉVALUATION OBJECTIVÉ + BENCHMARK + PASSERELLE CONDITIONNELLE IDR ESS
 # =============================================================================
 def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     fam_meta = FAMILLES_ENTITES[d["famille_entite"]]
+    est_ess_cdc = bool(fam_meta.get("est_ess_cdc", False))
     sec_meta = fam_meta["secteurs"][d["secteur"]]
     taille_meta = GABARITS_TAILLE[d["taille_structure"]]
-    poids = sec_meta["poids"]
+    poids_def = sec_meta["poids"]
+    poids = normaliser_poids_esg(d.get("poids_custom", {}), poids_def) if bool(d.get("poids_personnalises", False)) else dict(poids_def)
     etalon_vals = sec_meta["etalon_scores"]
     mediane_vals = sec_meta["mediane_scores"]
     b_data = sec_meta["bench_data"]
 
-    # Score médian pondéré des structures comparables du secteur
     score_median_pairs = round(
         poids["social"] * mediane_vals[0]
         + poids["territorial"] * mediane_vals[1]
@@ -1064,7 +1165,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     ecart_seuil = round(score_final - SEUIL_POSITIF, 1)
     ecart_mediane_pairs = round(score_final - score_median_pairs, 1)
 
-    # Traduction multi-référentiels
+    # Traduction multi-référentiels (+ Passerelle conditionnelle IDR ESS si ESS/CDC)
     bcorp_eq = round(score_final * 1.38, 0)
     if bcorp_eq >= 110:
         bcorp_lecture = "Impact avancé / mature (largement > seuil 80/200)"
@@ -1091,6 +1192,23 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         else ("Maturité confirmée & équilibrée" if score_final >= 62.0 else "Maturité partielle / émergente")
     )
 
+    criteres_idr_ok = sum([
+        soc_proj >= 65.0,
+        d["part_activite_zone_prio_pct"] >= 30.0 or terr_proj >= 65.0,
+        d["gar_objet_lucrativite"] == "Conforme" and ecart_sal <= 7.0,
+        gouv_proj >= 60.0,
+        d["gar_dnsh_taxonomie"] == "Conforme" and env_proj >= 55.0,
+    ])
+    idr_ess_statut = (
+        f"Pré-alimentation favorable ({criteres_idr_ok}/5 axes alignés — aide non officielle CDC)"
+        if (criteres_idr_ok >= 4 and nb_ko == 0)
+        else f"Pré-alimentation partielle ({criteres_idr_ok}/5 axes — réserves à documenter)"
+    )
+    idr_ess_detail = (
+        f"Utilité sociale ({soc_proj:.0f}/100), Ancrage QPV/rural ({d['part_activite_zone_prio_pct']:.0f}%), "
+        f"Lucrativité/équité 1:{ecart_sal:.1f} ({d['gar_objet_lucrativite']}), Gouvernance ({gouv_proj:.0f}/100), DNSH ({d['gar_dnsh_taxonomie']})."
+    )
+
     comm_ref_map = d.get("referentiels_commentaires", {})
     niveaux_auto = {
         "ref_taxonomie": (taxo_statut, f"Pilier Environnement à {env_proj:.0f}/100 | Garantie DNSH : {d['gar_dnsh_taxonomie']}."),
@@ -1098,10 +1216,12 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         "ref_iso26000": (iso26000_niv, f"Social ({soc_proj:.0f}), Territorial ({terr_proj:.0f}), Environnement ({env_proj:.0f}), Gouvernance ({gouv_proj:.0f})."),
         "ref_bcorp": (f"{bcorp_eq:.0f} / 200 ({bcorp_lecture})", f"Moyenne pairs secteur : ~{b_data['bcorp_moyen']:.0f}/200 | Seuil certification : 80/200."),
         "ref_odd": (f"{len(d['odd_retenus'])} ODD ciblé(s)", " ; ".join(d["odd_retenus"]) + f" — KPI métier à {d['kpi_metier_pct']:.0f} % (médiane pairs : {b_data['kpi_metier_median']:.0f} %)."),
+        "ref_idr_ess": (idr_ess_statut, idr_ess_detail),
     }
 
+    refs_actifs = referentiels_actifs_pour_dossier(d)
     matrice_referentiels: List[Dict[str, str]] = []
-    for k_r, lbl_r in REFERENTIELS_META:
+    for k_r, lbl_r in refs_actifs:
         niv_r, lec_r = niveaux_auto[k_r]
         obs_r = str(comm_ref_map.get(k_r, "")).strip() or "RAS"
         matrice_referentiels.append({
@@ -1111,7 +1231,64 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Commentaire auditeur": obs_r,
         })
 
-    # Tableau de positionnement face aux structures comparables (Data Benchmark)
+    # Kit opérationnel de 6 KPI prioritaires (Livrable BDC 3 Flash & Socle BDC 4)
+    kit_kpi_flash = [
+        {
+            "N°": "KPI 1",
+            "Domaine": "Impact cœur de métier",
+            "Indicateur opérationnel à suivre": sec_meta["kpi_label"],
+            "Valeur T0": f"{d['kpi_metier_pct']:.0f} %",
+            "Médiane pairs": f"{b_data['kpi_metier_median']:.0f} %",
+            "Cible N+2": f"{min(95.0, max(d['kpi_metier_pct'] + 5.0, sec_meta['kpi_cible'])):.0f} %",
+            "Fréquence": "Annuelle",
+        },
+        {
+            "N°": "KPI 2",
+            "Domaine": "Portée & Bénéficiaires",
+            "Indicateur opérationnel à suivre": "Volume annuel de bénéficiaires / usagers / clients touchés",
+            "Valeur T0": f"{d['volume_public_annuel']}",
+            "Médiane pairs": "Selon taille",
+            "Cible N+2": f"{int(round(d['volume_public_annuel'] * 1.15))}",
+            "Fréquence": "Annuelle",
+        },
+        {
+            "N°": "KPI 3",
+            "Domaine": "Emploi & Inclusion",
+            "Indicateur opérationnel à suivre": "Part d'emplois inclusifs / alternants / handicap / publics cibles (%)",
+            "Valeur T0": f"{d['part_emplois_cibles_pct']:.0f} %",
+            "Médiane pairs": f"{b_data['emplois_cibles_median']:.0f} %",
+            "Cible N+2": f"{min(90.0, max(d['part_emplois_cibles_pct'] + 4.0, b_data['emplois_cibles_median'])):.0f} %",
+            "Fréquence": "Annuelle",
+        },
+        {
+            "N°": "KPI 4",
+            "Domaine": "Ancrage Territorial",
+            "Indicateur opérationnel à suivre": "Part des achats locaux / circuits courts / ESS (%) & activité zones prio.",
+            "Valeur T0": f"{d['part_achats_locaux_pct']:.0f} %",
+            "Médiane pairs": f"{b_data['achats_locaux_median']:.0f} %",
+            "Cible N+2": f"{min(90.0, max(d['part_achats_locaux_pct'] + 5.0, b_data['achats_locaux_median'])):.0f} %",
+            "Fréquence": "Annuelle",
+        },
+        {
+            "N°": "KPI 5",
+            "Domaine": "Climat & Circularité",
+            "Indicateur opérationnel à suivre": "Taux de valorisation matière / réemploi (%) & maîtrise énergétique DNSH",
+            "Valeur T0": "Audit ext." if d["importer_score_externe_env"] else f"{d['taux_valorisation_matiere_pct']:.0f} %",
+            "Médiane pairs": f"{b_data['valo_matiere_median']:.0f} %",
+            "Cible N+2": ">= 70 % (AGEC)",
+            "Fréquence": "Annuelle",
+        },
+        {
+            "N°": "KPI 6",
+            "Domaine": "Gouvernance & Partage",
+            "Indicateur opérationnel à suivre": "Mixité instances dirigeantes (%) & ratio d'équité salariale max/min",
+            "Valeur T0": f"{d['part_femmes_instances_pct']:.0f} % | 1:{d['ratio_equite_salariale']:.1f}",
+            "Médiane pairs": f"{b_data['femmes_instances_median']:.0f} % | 1:{b_data['ratio_salarial_median']:.1f}",
+            "Cible N+2": "40–60 % | <= 1:5",
+            "Fréquence": "Annuelle",
+        },
+    ]
+
     comparatif_indicateurs = [
         {
             "Indicateur opérationnel": sec_meta["kpi_label"],
@@ -1163,7 +1340,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
 
     axes_5 = [
         {
-            "Pilier": f"1. Social & Humain ({int(poids['social']*100)} %)",
+            "Pilier": f"1. Social & Humain ({int(round(poids['social']*100))} %)",
             "Base factuelle": f"KPI métier {d['kpi_metier_pct']:.0f}% (pairs {b_data['kpi_metier_median']:.0f}%), emplois cibles {d['part_emplois_cibles_pct']:.0f}%, Palier N{d['palier_social_idx']+1}",
             "T0 (/100)": soc_t0,
             "Projeté (/100)": soc_proj,
@@ -1172,7 +1349,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Écart vs Pairs": f"{soc_proj - mediane_vals[0]:+.1f} pt",
         },
         {
-            "Pilier": f"2. Ancrage Territorial ({int(poids['territorial']*100)} %)",
+            "Pilier": f"2. Ancrage Territorial ({int(round(poids['territorial']*100))} %)",
             "Base factuelle": f"Achats locaux {d['part_achats_locaux_pct']:.0f}% (pairs {b_data['achats_locaux_median']:.0f}%), zones prio. {d['part_activite_zone_prio_pct']:.0f}%, Palier N{d['palier_territorial_idx']+1}",
             "T0 (/100)": terr_t0,
             "Projeté (/100)": terr_proj,
@@ -1181,7 +1358,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Écart vs Pairs": f"{terr_proj - mediane_vals[1]:+.1f} pt",
         },
         {
-            "Pilier": f"3. Environnement & Climat ({int(poids['env']*100)} %)",
+            "Pilier": f"3. Environnement & Climat ({int(round(poids['env']*100))} %)",
             "Base factuelle": (
                 f"Score externe importé ({d['score_env_externe']:.1f}/100)"
                 if d["importer_score_externe_env"]
@@ -1194,7 +1371,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Écart vs Pairs": f"{env_proj - mediane_vals[2]:+.1f} pt",
         },
         {
-            "Pilier": f"4. Gouvernance & Éthique ({int(poids['gouv']*100)} %)",
+            "Pilier": f"4. Gouvernance & Éthique ({int(round(poids['gouv']*100))} %)",
             "Base factuelle": f"Femmes instances {d['part_femmes_instances_pct']:.0f}% (pairs {b_data['femmes_instances_median']:.0f}%), équité 1:{d['ratio_equite_salariale']:.1f}, Palier N{d['palier_gouv_idx']+1}",
             "T0 (/100)": gouv_t0,
             "Projeté (/100)": gouv_proj,
@@ -1203,7 +1380,7 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
             "Écart vs Pairs": f"{gouv_proj - mediane_vals[3]:+.1f} pt",
         },
         {
-            "Pilier": f"5. Mesure & Traçabilité ({int(poids['mesure']*100)} %)",
+            "Pilier": f"5. Mesure & Traçabilité ({int(round(poids['mesure']*100))} %)",
             "Base factuelle": f"{d['nb_indicateurs_suivis']} KPI suivis ({cible_ind} attendus pour gabarit {taille_meta['code']}), Palier N{d['palier_mesure_idx']+1}",
             "T0 (/100)": mes_t0,
             "Projeté (/100)": mes_proj,
@@ -1252,7 +1429,6 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         frac = 0.0 if y == 0 else min(1.0, y / max(2.0, float(horizon) * 0.6))
         sc_y = round(score_t0_brut + (score_proj_brut - score_t0_brut) * frac - total_ret * (1.0 - 0.3 * frac), 1)
         sc_y = max(0.0, min(59.0 if plafond_actif else 98.0, sc_y))
-        cible_y = round(score_t0_brut + (cible_dir - score_t0_brut) * (y / float(horizon)), 1)
         vol_y = round(float(d["volume_public_annuel"]) * (1.0 + 0.06 * y * (1.0 if len(actions) > 0 else 0.25)), 0)
         rows_traj.append({
             "Période": per,
@@ -1265,52 +1441,50 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     df_traj = pd.DataFrame(rows_traj)
 
     poids_resume = (
-        f"{int(poids['social']*100)}% Social, {int(poids['territorial']*100)}% Territorial, "
-        f"{int(poids['env']*100)}% Environnement, {int(poids['gouv']*100)}% Gouvernance, {int(poids['mesure']*100)}% Mesure"
+        f"{int(round(poids['social']*100))}% Social, {int(round(poids['territorial']*100))}% Territorial, "
+        f"{int(round(poids['env']*100))}% Environnement, {int(round(poids['gouv']*100))}% Gouvernance, {int(round(poids['mesure']*100))}% Mesure"
     )
+    mode_p_txt = "personnalisée" if d.get("poids_personnalises") else "sectorielle de référence"
     explication_note = (
-        f"Socle pondéré ({poids_resume}) : départ T0 {score_t0_brut:.1f}/100 -> projeté avec plan {score_proj_brut:.1f}/100 "
+        f"Pondération {mode_p_txt} ({poids_resume}) : départ T0 {score_t0_brut:.1f}/100 -> projeté avec plan {score_proj_brut:.1f}/100 "
         f"- abattements ({total_ret:.1f} pt : Red Flags -{ret_rf:.1f}, Vigilances -{ret_vig:.1f}, Preuves -{ret_prv:.1f})"
         + (" -> PLAFONNÉ À 59/100 pour non-conformité sur une garantie fondamentale." if plafond_actif else f" = {score_final:.1f}/100.")
     )
 
     fam_court = d["famille_entite"].split(" (")[0]
     tai_court_s = d["taille_structure"].split(" (")[0]
+    fmt_court = d["format_mission"].split(" :")[0]
+    ligne_idr_synth = f" | Passerelle IDR ESS : {idr_ess_statut}" if est_ess_cdc else ""
     synthese_retenir = (
-        f"• PÉRIMÈTRE & GABARIT : « {d['nom_cible']} » ({fam_court} • {d['statut_juridique']} • {tai_court_s}) située en {d['region']} ({d['localite_cp']}). Contexte : {d['contexte_intervention']} ({d['montant_operation_ke']:.0f} k€ / {d['besoin_global_ke']:.0f} k€).\n"
-        f"• POSITIONNEMENT FACE AUX PAIRS : Note calibrée de {score_final:.1f}/100, soit {ecart_mediane_pairs:+.1f} pt par rapport à la médiane des structures comparables ({score_median_pairs:.1f}/100 — {sec_meta['mediane_nom']}).\n"
-        f"• LECTURE MULTI-RÉFÉRENTIELS : Équivalent B-Corp {bcorp_eq:.0f}/200 ({bcorp_lecture}) | Taxonomie UE : {taxo_statut} | Reporting : {csrd_vsme_niv} | ISO 26000 : {iso26000_niv}.\n"
-        f"• EMPLOI, PORTÉE & PLAN : Effectif interne de {d['etp_totaux']:.0f} ETP rayonnant auprès de {d['volume_public_annuel']} personnes/usagers/clients par an. Plan de {len(actions)} action(s) ({capex_tot:.0f} k€ CAPEX, {opex_tot:+.1f} k€/an OPEX) -> Avis « {statut} »."
+        f"• FORMAT & PÉRIMÈTRE : {fmt_court} — « {d['nom_cible']} » ({fam_court} • {d['statut_juridique']} • {tai_court_s}) en {d['region']} ({d['localite_cp']}).\n"
+        f"• POSITIONNEMENT FACE AUX PAIRS : Note calibrée de {score_final:.1f}/100, soit {ecart_mediane_pairs:+.1f} pt vs médiane française ({score_median_pairs:.1f}/100 — sources : {b_data['source_stat']}).\n"
+        f"• LECTURE MULTI-RÉFÉRENTIELS : Éq. B-Corp {bcorp_eq:.0f}/200 ({bcorp_lecture}) | Taxonomie UE : {taxo_statut} | Reporting : {csrd_vsme_niv} | ISO 26000 : {iso26000_niv}{ligne_idr_synth}.\n"
+        f"• EMPLOI, PORTÉE & PLAN : {d['etp_totaux']:.0f} ETP internes rayonnant auprès de {d['volume_public_annuel']} personnes/an. Plan de {len(actions)} action(s) ({capex_tot:.0f} k€ CAPEX, {opex_tot:+.1f} k€/an OPEX) -> Avis « {statut} »."
     )
 
     obs_gar_lignes = []
     for r in rows_garanties:
-        g_lbl = r["Garantie fondamentale"]
-        g_sta = r["Statut"]
-        g_com = r["Commentaire auditeur"]
-        if g_com != "Aucune observation particulière." or g_sta != "Conforme":
-            obs_gar_lignes.append(f"  • {g_lbl} [{g_sta}] : {g_com}")
+        if r["Commentaire auditeur"] != "Aucune observation particulière." or r["Statut"] != "Conforme":
+            obs_gar_lignes.append(f"  • {r['Garantie fondamentale']} [{r['Statut']}] : {r['Commentaire auditeur']}")
     bloc_obs_gar = "\n".join(obs_gar_lignes) if obs_gar_lignes else "  • Garanties fondamentales conformes sans réserve particulière."
 
-    obs_ref_lignes = []
-    for r in matrice_referentiels:
-        r_lbl = r["Référentiel évalué"]
-        r_niv = r["Niveau / Score calculé"]
-        r_com = r["Commentaire auditeur"]
-        obs_ref_lignes.append(f"  • {r_lbl} -> {r_niv} | Note auditeur : {r_com}")
+    obs_ref_lignes = [
+        f"  • {r['Référentiel évalué']} -> {r['Niveau / Score calculé']} | Note auditeur : {r['Commentaire auditeur']}"
+        for r in matrice_referentiels
+    ]
     bloc_obs_ref = "\n".join(obs_ref_lignes)
 
     diag_defaut = (
-        f"- Identité & Calibrage : {d['nom_cible']} ({d['statut_juridique']}), {d['secteur']}, {d['region']} ({d['localite_cp']}), gabarit {d['taille_structure']}.\n"
+        f"- Mission : {d['format_mission']} | Entité : {d['nom_cible']} ({d['statut_juridique']}), {d['secteur']}, {d['region']} ({d['localite_cp']}).\n"
         f"- Benchmark sectoriel ({b_data['source_stat']}) : score de {score_final:.1f}/100 contre {score_median_pairs:.1f}/100 pour la médiane des pairs ({ecart_mediane_pairs:+.1f} pt).\n"
-        f"- Synthèse des 5 référentiels & observations :\n{bloc_obs_ref}\n"
+        f"- Synthèse des référentiels activés :\n{bloc_obs_ref}\n"
         f"- Contrôle des 4 garanties fondamentales :\n{bloc_obs_gar}"
     )
 
     plan_defaut = (
-        f"- [Engagements & Gouvernance] Suivre annuellement l'indicateur '{sec_meta['kpi_label']}' (médiane pairs : {b_data['kpi_metier_median']:.0f} %, cible Top 10 % : {sec_meta['kpi_cible']:.0f} %).\n"
-        f"- [Reporting proportionné] Consolider les {d['nb_indicateurs_suivis']} indicateurs clés selon un format adapté à la taille ({csrd_vsme_niv}).\n"
-        f"- [Déploiement opérationnel] Exécuter les {len(actions)} action(s) retenues (CAPEX {capex_tot:.0f} k€, OPEX {opex_tot:+.1f} k€/an) faisant progresser le socle de {score_t0_brut:.1f} à {score_proj_brut:.1f}/100."
+        f"- [Kit KPI & Gouvernance] Déployer le socle de 6 KPI prioritaires centré sur '{sec_meta['kpi_label']}' (médiane pairs : {b_data['kpi_metier_median']:.0f} %, cible Top 10 % : {sec_meta['kpi_cible']:.0f} %).\n"
+        f"- [Reporting proportionné] Consolider les {d['nb_indicateurs_suivis']} indicateurs annuels selon la trame adaptée ({csrd_vsme_niv}).\n"
+        f"- [Feuille de route] Exécuter les {len(actions)} action(s) retenues (CAPEX {capex_tot:.0f} k€, OPEX {opex_tot:+.1f} k€/an) portant le socle de {score_t0_brut:.1f} à {score_proj_brut:.1f}/100."
     )
 
     diag_ret = str(d.get("diagnostic_editable") or "").strip() or diag_defaut
@@ -1321,20 +1495,23 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     avis_defaut = (
         f"{NOM_SOLUTION} — NOTE D'ÉVALUATION EXTRA-FINANCIÈRE & BENCHMARK SECTORIEL\n"
         f"Entité : {d['nom_cible']} — {d['statut_juridique']} | {d['region']} ({d['localite_cp']})\n"
-        f"Orientation d'avis : « {statut} » — Note ESG : {score_final:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil 65 ; {ecart_mediane_pairs:+.1f} pt vs médiane pairs) | Éq. B-Corp : {bcorp_eq:.0f}/200.\n"
-        f"Règle de calcul : {explication_note}\n\n"
+        f"Format : {fmt_court} | Avis : « {statut} » — Note ESG : {score_final:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil 65 ; {ecart_mediane_pairs:+.1f} pt vs pairs) | Éq. B-Corp : {bcorp_eq:.0f}/200.\n"
+        f"Règle de calcul : {explication_note}\n"
+        f"Sources statistiques de cadrage : {b_data['source_stat']}.\n\n"
         f"1. Positionnement sectoriel, référentiels & constats d'audit :\n{diag_ret}\n\n"
         f"2. Points bloquants (Red Flags) : {rf_txt}\n"
         f"3. Points de vigilance : {vig_txt}\n\n"
-        f"4. Plan d'actions & recommandations de suivi :\n{plan_ret}\n\n"
+        f"4. Plan d'actions & feuille de route :\n{plan_ret}\n\n"
         f"{MENTION_IDENTITE}"
     )
     avis_ret = str(d.get("avis_editable") or "").strip() or avis_defaut
 
     return {
+        "est_ess_cdc": est_ess_cdc,
         "sec_meta": sec_meta,
         "taille_meta": taille_meta,
         "b_data": b_data,
+        "poids_actifs": poids,
         "poids_resume": poids_resume,
         "score_median_pairs": score_median_pairs,
         "ecart_mediane_pairs": ecart_mediane_pairs,
@@ -1351,12 +1528,14 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
         "taxo_statut": taxo_statut,
         "csrd_vsme_niv": csrd_vsme_niv,
         "iso26000_niv": iso26000_niv,
+        "idr_ess_statut": idr_ess_statut,
         "statut": statut,
         "capex_tot": capex_tot,
         "opex_tot": opex_tot,
         "explication_note": explication_note,
         "synthese_retenir": synthese_retenir,
         "axes_5": axes_5,
+        "kit_kpi_flash": kit_kpi_flash,
         "comparatif_indicateurs": comparatif_indicateurs,
         "matrice_referentiels": matrice_referentiels,
         "rows_garanties": rows_garanties,
@@ -1373,10 +1552,36 @@ def evaluer_dossier_esg(d: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def build_df_formules_et_sources_esg(d: Dict[str, Any], b: Dict[str, Any]) -> pd.DataFrame:
+    lignes: List[Dict[str, str]] = []
+    for f in TABLE_FORMULES_ESG:
+        lignes.append({
+            "Type": "Formule de calcul",
+            "Bloc / Domaine": f["Bloc"],
+            "Formule exacte ou Source publique": f["Formule exacte"],
+            "Règle prudentielle / Statut méthodologique": f["Règle / Seuil"],
+        })
+    for s in TABLE_SOURCES_ESG:
+        lignes.append({
+            "Type": "Source statistique",
+            "Bloc / Domaine": s["Domaine"],
+            "Formule exacte ou Source publique": s["Sources publiques de référence"],
+            "Règle prudentielle / Statut méthodologique": s["Statut méthodologique & Clause de transparence"],
+        })
+    lignes.append({
+        "Type": "Paramétrage dossier",
+        "Bloc / Domaine": f"Secteur actif : {d['secteur']}",
+        "Formule exacte ou Source publique": f"Sources pairs : {b['b_data']['source_stat']} | Pondération : {b['poids_resume']}",
+        "Règle prudentielle / Statut méthodologique": d.get("motif_poids_custom") if d.get("poids_personnalises") else b["sec_meta"]["justification_poids"],
+    })
+    return pd.DataFrame(lignes)
+
+
 def build_excel_esg(d: Dict[str, Any], b: Dict[str, Any]) -> bytes:
     buf = io.BytesIO()
-    df_synth = pd.DataFrame([{
+    row_s: Dict[str, Any] = {
         "Entité auditée": d["nom_cible"],
+        "Format de mission": d["format_mission"],
         "Famille d'entité": d["famille_entite"],
         "Secteur / Filière": d["secteur"],
         "Statut juridique": d["statut_juridique"],
@@ -1392,20 +1597,25 @@ def build_excel_esg(d: Dict[str, Any], b: Dict[str, Any]) -> bytes:
         "Équivalent B-Corp (/200)": b["bcorp_eq"],
         "Taxonomie UE / DNSH": b["taxo_statut"],
         "Reporting CSRD / VSME": b["csrd_vsme_niv"],
-        "Avis Comité": b["statut"],
-    }])
+    }
+    if b["est_ess_cdc"]:
+        row_s["Passerelle Grille IDR ESS"] = b["idr_ess_statut"]
+    row_s["Avis Comité"] = b["statut"]
+
+    df_synth = pd.DataFrame([row_s])
     df_act = pd.DataFrame(d["actions_liste"]) if d["actions_liste"] else pd.DataFrame([{"Action": "Aucune action saisie"}])
-    df_lex = pd.DataFrame([{"Notion": t, "Définition": dfn, "À retenir": ret} for t, dfn, ret in LEXIQUE_ESG])
+    df_fs = build_df_formules_et_sources_esg(d, b)
 
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
         df_synth.to_excel(writer, sheet_name="Synthese_Generale", index=False)
+        pd.DataFrame(b["kit_kpi_flash"]).to_excel(writer, sheet_name="Kit_6_KPI_Prioritaires", index=False)
         pd.DataFrame(b["axes_5"]).to_excel(writer, sheet_name="5_Piliers_vs_Pairs", index=False)
         pd.DataFrame(b["comparatif_indicateurs"]).to_excel(writer, sheet_name="Benchmark_Structures_Pairs", index=False)
-        pd.DataFrame(b["matrice_referentiels"]).to_excel(writer, sheet_name="5_Referentiels_Commentes", index=False)
+        pd.DataFrame(b["matrice_referentiels"]).to_excel(writer, sheet_name="Referentiels_Commentes", index=False)
         pd.DataFrame(b["rows_garanties"]).to_excel(writer, sheet_name="4_Garanties_Commentees", index=False)
         df_act.to_excel(writer, sheet_name="Plan_Actions", index=False)
         b["df_traj"].to_excel(writer, sheet_name="Trajectoire_Pluriannuelle", index=False)
-        df_lex.to_excel(writer, sheet_name="Methodologie_Lexique", index=False)
+        df_fs.to_excel(writer, sheet_name="Formules_et_Sources", index=False)
     buf.seek(0)
     return buf.getvalue()
 
@@ -1415,57 +1625,45 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
     secteur_h = html.escape(d["secteur"])
     statut_j = html.escape(d["statut_juridique"])
     reg_h = html.escape(f"{d['region']} ({d['localite_cp']})")
+    fmt_h = html.escape(d["format_mission"].split(" :")[0])
 
-    lignes_gar = []
-    for g in b["rows_garanties"]:
-        g_nom = html.escape(g["Garantie fondamentale"])
-        g_st = html.escape(g["Statut"])
-        g_com = html.escape(g["Commentaire auditeur"])
-        lignes_gar.append(f"<tr><td><strong>{g_nom}</strong></td><td><strong>{g_st}</strong></td><td>{g_com}</td></tr>")
-    rows_gar_html = "".join(lignes_gar)
-
-    lignes_ref = []
-    for r in b["matrice_referentiels"]:
-        ref_nom = html.escape(r["Référentiel évalué"])
-        ref_niv = html.escape(r["Niveau / Score calculé"])
-        ref_lec = html.escape(r["Justification automatique"])
-        ref_obs = html.escape(r["Commentaire auditeur"])
-        lignes_ref.append(
-            f"<tr><td><strong>{ref_nom}</strong></td><td><strong>{ref_niv}</strong></td><td>{ref_lec}</td><td>{ref_obs}</td></tr>"
-        )
-    rows_ref = "".join(lignes_ref)
-
-    lignes_axes = []
-    for ax in b["axes_5"]:
-        p_nom = html.escape(ax["Pilier"])
-        p_ind = html.escape(ax["Base factuelle"])
-        p_ecp = html.escape(ax["Écart vs Pairs"])
-        v_t0 = ax["T0 (/100)"]
-        v_pr = ax["Projeté (/100)"]
-        v_md = ax["Médiane pairs (/100)"]
-        v_et = ax["Étalon 90+ (/100)"]
-        lignes_axes.append(
-            "<tr>"
-            f"<td><strong>{p_nom}</strong><br><span class='muted'>{p_ind}</span></td>"
-            f"<td>{v_t0:.1f}</td>"
-            f"<td><strong>{v_pr:.1f}</strong></td>"
-            f"<td>{v_md:.0f} ({p_ecp})</td>"
-            f"<td>{v_et:.0f}</td>"
-            "</tr>"
-        )
-    rows_axes = "".join(lignes_axes)
-
-    lignes_bench = []
-    for cb in b["comparatif_indicateurs"]:
-        i_op = html.escape(cb["Indicateur opérationnel"])
-        i_st = html.escape(cb["Structure auditée"])
-        i_md = html.escape(cb["Médiane structures comparables"])
-        i_tp = html.escape(cb["Repère Top 10 %"])
-        i_po = html.escape(cb["Positionnement"])
-        lignes_bench.append(
-            f"<tr><td>{i_op}</td><td><strong>{i_st}</strong></td><td>{i_md}</td><td>{i_tp}</td><td>{i_po}</td></tr>"
-        )
-    rows_bench = "".join(lignes_bench)
+    rows_gar_html = "".join(
+        f"<tr><td><strong>{html.escape(g['Garantie fondamentale'])}</strong></td>"
+        f"<td><strong>{html.escape(g['Statut'])}</strong></td>"
+        f"<td>{html.escape(g['Commentaire auditeur'])}</td></tr>"
+        for g in b["rows_garanties"]
+    )
+    rows_ref = "".join(
+        f"<tr><td><strong>{html.escape(r['Référentiel évalué'])}</strong></td>"
+        f"<td><strong>{html.escape(r['Niveau / Score calculé'])}</strong></td>"
+        f"<td>{html.escape(r['Justification automatique'])}</td>"
+        f"<td>{html.escape(r['Commentaire auditeur'])}</td></tr>"
+        for r in b["matrice_referentiels"]
+    )
+    rows_axes = "".join(
+        "<tr>"
+        f"<td><strong>{html.escape(ax['Pilier'])}</strong><br><span class='muted'>{html.escape(ax['Base factuelle'])}</span></td>"
+        f"<td>{ax['T0 (/100)']:.1f}</td>"
+        f"<td><strong>{ax['Projeté (/100)']:.1f}</strong></td>"
+        f"<td>{ax['Médiane pairs (/100)']:.0f} ({html.escape(ax['Écart vs Pairs'])})</td>"
+        f"<td>{ax['Étalon 90+ (/100)']:.0f}</td>"
+        "</tr>"
+        for ax in b["axes_5"]
+    )
+    rows_kpi = "".join(
+        f"<tr><td><strong>{html.escape(k['N°'])}</strong></td><td>{html.escape(k['Indicateur opérationnel à suivre'])}</td>"
+        f"<td><strong>{html.escape(k['Valeur T0'])}</strong></td><td>{html.escape(k['Médiane pairs'])}</td>"
+        f"<td>{html.escape(k['Cible N+2'])}</td></tr>"
+        for k in b["kit_kpi_flash"]
+    )
+    rows_form = "".join(
+        f"<tr><td><strong>{html.escape(f['Bloc'])}</strong></td><td>{html.escape(f['Formule exacte'])}</td><td>{html.escape(f['Règle / Seuil'])}</td></tr>"
+        for f in TABLE_FORMULES_ESG
+    )
+    rows_src = "".join(
+        f"<tr><td><strong>{html.escape(s['Domaine'])}</strong></td><td>{html.escape(s['Sources publiques de référence'])}</td><td>{html.escape(s['Statut méthodologique & Clause de transparence'])}</td></tr>"
+        for s in TABLE_SOURCES_ESG
+    )
 
     synthese_html = html.escape(b["synthese_retenir"]).replace("\n", "<br>")
     avis_html = "<br><br>".join(html.escape(p).replace("\n", "<br>") for p in b["avis_retenu"].split("\n\n"))
@@ -1484,13 +1682,13 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
   .box {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 10px; }}
   .muted {{ color: #64748b; font-size: 9.5px; }}
   h2 {{ margin: 0 0 6px 0; font-size: 12px; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 10px; background: #fff; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 9.5px; background: #fff; margin-bottom: 6px; }}
   th, td {{ border: 1px solid #cbd5e1; padding: 5px; text-align: left; vertical-align: top; }}
   th {{ background: #e2e8f0; }}
 </style></head><body>
   <div class="hdr">
     <div>
-      <div style="font-size:10px;color:#93c5fd;font-weight:700;text-transform:uppercase;">SÉRIE ARCHÉTYPE • {surtitre_hdr} — RAPPORT D'AUDIT &amp; BENCHMARK SECTORIEL</div>
+      <div style="font-size:10px;color:#93c5fd;font-weight:700;text-transform:uppercase;">SÉRIE ARCHÉTYPE • {surtitre_hdr} — {fmt_h}</div>
       <div style="font-size:18px;font-weight:800;margin:3px 0;">{nom}</div>
       <div style="color:#dbeafe;">{statut_j} • {secteur_h} • {reg_h}</div>
     </div>
@@ -1500,20 +1698,17 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
       <div style="font-weight:700;">Avis : {statut_hdr}</div>
     </div>
   </div>
-  <div class="box" style="background:#eff6ff;border-color:#93c5fd;">
-    <h2>À retenir — Synthèse exécutive</h2>
-    <div>{synthese_html}</div>
-  </div>
+  <div class="box" style="background:#eff6ff;border-color:#93c5fd;"><h2>À retenir — Synthèse exécutive</h2><div>{synthese_html}</div></div>
   <div class="box" style="background:#fff;">
     <h2>Évaluation sur les 5 piliers (T0 vs Projeté vs Médiane des pairs vs Top 10 %)</h2>
     <table><thead><tr><th>Pilier &amp; Base factuelle</th><th>T0</th><th>Projeté</th><th>Médiane pairs</th><th>Top 10%</th></tr></thead><tbody>{rows_axes}</tbody></table>
   </div>
   <div class="box" style="background:#fff;">
-    <h2>Positionnement opérationnel face aux structures comparables ({src_stat_h})</h2>
-    <table><thead><tr><th>Indicateur</th><th>Structure</th><th>Médiane pairs</th><th>Top 10 %</th><th>Lecture</th></tr></thead><tbody>{rows_bench}</tbody></table>
+    <h2>Kit opérationnel des 6 KPI prioritaires ({src_stat_h})</h2>
+    <table><thead><tr><th>N°</th><th>Indicateur à collecter</th><th>T0</th><th>Médiane pairs</th><th>Cible N+2</th></tr></thead><tbody>{rows_kpi}</tbody></table>
   </div>
   <div class="box" style="background:#fff;">
-    <h2>Lecture croisée sur les 5 référentiels &amp; commentaires d'audit</h2>
+    <h2>Lecture croisée des référentiels activés</h2>
     <table><thead><tr><th>Référentiel</th><th>Niveau / Score</th><th>Analyse</th><th>Commentaire auditeur</th></tr></thead><tbody>{rows_ref}</tbody></table>
   </div>
   <div class="box" style="background:#fff;">
@@ -1521,12 +1716,17 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
     <table><thead><tr><th>Garantie</th><th>Statut</th><th>Constat / Commentaire de l'auditeur</th></tr></thead><tbody>{rows_gar_html}</tbody></table>
   </div>
   <div class="box" style="background:#fff;"><h2>Note d'avis complet</h2><div>{avis_html}</div></div>
+  <div class="box" style="background:#fff;">
+    <h2>Transparence méthodologique : Formules exactes &amp; Sources publiques (Zéro Boîte Noire)</h2>
+    <table><thead><tr><th>Bloc</th><th>Formule exacte</th><th>Règle / Seuil</th></tr></thead><tbody>{rows_form}</tbody></table>
+    <table><thead><tr><th>Domaine</th><th>Sources publiques</th><th>Statut méthodologique</th></tr></thead><tbody>{rows_src}</tbody></table>
+  </div>
   <div style="font-size:9.5px;color:#64748b;margin-top:10px;">{mention_ftr} — Généré le {date_jour}</div>
 </body></html>"""
 
 
 # =============================================================================
-# INITIALISATION & BARRE LATÉRALE ENRICHIE
+# INITIALISATION & BARRE LATÉRALE
 # =============================================================================
 inject_archetype_styles()
 
@@ -1539,13 +1739,11 @@ if "active_esg_id" not in st.session_state:
     st.session_state.active_esg_id = st.session_state.dossiers_esg[0]["id"]
 
 sb_client = init_supabase_client()
-nom_sb = html.escape(NOM_SOLUTION)
-sig_sb = html.escape(SIGNATURE_SOLUTION)
 st.sidebar.markdown(
     "<div style='background:#1e3a8a;color:#fff;padding:12px 14px;border-radius:8px;border-left:4px solid #38bdf8;margin-bottom:10px;'>"
     "<div style='font-size:10px;color:#93c5fd;font-weight:700;letter-spacing:0.06em;'>SÉRIE ARCHÉTYPE</div>"
-    f"<div style='font-size:18px;font-weight:800;'>{nom_sb}</div>"
-    f"<div style='font-size:11.5px;color:#dbeafe;margin-top:3px;'>{sig_sb}</div>"
+    f"<div style='font-size:18px;font-weight:800;'>{html.escape(NOM_SOLUTION)}</div>"
+    f"<div style='font-size:11.5px;color:#dbeafe;margin-top:3px;'>{html.escape(SIGNATURE_SOLUTION)}</div>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -1561,762 +1759,3 @@ sel_id = st.sidebar.selectbox("Dossier actif", options=[x["id"] for x in dossier
 st.session_state.active_esg_id = sel_id
 
 vue_active = st.sidebar.radio(
-    "Navigation",
-    options=[
-        "Audit d'Impact & Benchmark Pairs",
-        "Vue Portefeuille (Comparatif multi-dossiers)",
-        "Barèmes, Données Sectorielles & Lexique",
-    ],
-)
-
-with st.sidebar.expander("Créer un nouveau dossier (France entière)"):
-    with st.form("form_new_esg"):
-        new_nom = st.text_input("Nom de l'entreprise / collectivité / asso", placeholder="Ex. SAS Menuiserie Durable")
-        new_fam = st.selectbox("Type d'organisation", options=list(FAMILLES_ENTITES.keys()))
-        new_tai = st.selectbox("Gabarit / Taille", options=list(GABARITS_TAILLE.keys()), index=1)
-        new_reg = st.selectbox("Région", options=REGIONS_FRANCE, index=0)
-        new_loc = st.text_input("Code postal & Ville", value="69000 — Lyon")
-        if st.form_submit_button("Créer le dossier") and new_nom.strip():
-            nid = f"esg-{len(dossiers_all)+1}-{int(datetime.utcnow().timestamp())}"
-            st.session_state.dossiers_esg.append(sanitize_dossier_esg({
-                "id": nid,
-                "nom_cible": new_nom.strip(),
-                "famille_entite": new_fam,
-                "taille_structure": new_tai,
-                "region": new_reg,
-                "localite_cp": new_loc.strip() or "France",
-            }, len(dossiers_all) + 1))
-            st.session_state.active_esg_id = nid
-            st.rerun()
-
-with st.sidebar.expander("Guide express des seuils & scores"):
-    st.markdown(
-        "**1. Seuil ESG (/100) :**\n"
-        "- `< 48` : Défavorable\n"
-        "- `48 à 64,9` : Vigilance *(plafond à `59` si garantie Non conforme)*\n"
-        "- **`>= 65` : Avis Positif**\n"
-        "- `90+` : Top 10 % (Étalon)\n\n"
-        "**2. Équivalent B-Corp (/200) :**\n"
-        "- `~50,9` : Moyenne entreprise classique\n"
-        "- **`80` : Seuil officiel B-Corp**\n"
-        "- `110+` : Impact avancé / mature\n\n"
-        "**3. Barème des paliers :** `20` • `40` • `60` • `80` • `95` pts."
-    )
-
-st.sidebar.markdown("---")
-st.sidebar.caption(MENTION_IDENTITE)
-
-
-# =============================================================================
-# VUE 3 : BARÈMES, DONNÉES SECTORIELLES COMPARABLES & LEXIQUE COMPLET
-# =============================================================================
-if vue_active == "Barèmes, Données Sectorielles & Lexique":
-    render_archetype_banner(
-        "Barèmes objectivés, Données Sectorielles & Lexique",
-        "Grilles d'interprétation (Seuils ESG & B-Corp), base statistique des médianes sectorielles françaises et dictionnaire méthodologique.",
-    )
-
-    col_g1, col_g2 = st.columns(2)
-    with col_g1:
-        st.subheader("1. Échelle de décision du Score ESG (/ 100)")
-        st.dataframe(pd.DataFrame(TABLE_SEUILS_ESG), use_container_width=True)
-    with col_g2:
-        st.subheader("2. Échelle internationale Équivalent B-Corp (/ 200)")
-        st.dataframe(pd.DataFrame(TABLE_ECHELLE_BCORP), use_container_width=True)
-
-    st.markdown("---")
-    st.subheader("3. Base de données de référence — Médianes des structures comparables en France")
-    st.caption("Ces repères issus des statistiques publiques françaises (INSEE, DARES, DREES, ADEME, ESS France, OECP, France Compétences) servent à situer objectivement chaque structure auditée face à ses pairs :")
-    rows_bench_ref = []
-    for fam_k, fam_v in FAMILLES_ENTITES.items():
-        for sec_k, sec_v in fam_v["secteurs"].items():
-            bd = sec_v["bench_data"]
-            ms = sec_v["mediane_scores"]
-            pw = sec_v["poids"]
-            sc_med = round(pw["social"]*ms[0] + pw["territorial"]*ms[1] + pw["env"]*ms[2] + pw["gouv"]*ms[3] + pw["mesure"]*ms[4], 1)
-            rows_bench_ref.append({
-                "Famille": fam_k.split(" (")[0],
-                "Secteur / Filière": sec_k,
-                "Score ESG Médian (/100)": sc_med,
-                "Éq. B-Corp Moyen (/200)": bd["bcorp_moyen"],
-                "KPI Métier Médian (%)": bd["kpi_metier_median"],
-                "Achats locaux Médians (%)": bd["achats_locaux_median"],
-                "Valo. Déchets Médiane (%)": bd["valo_matiere_median"],
-                "Femmes Instances (%)": bd["femmes_instances_median"],
-                "Ratio Salarial Médian": f"1:{bd['ratio_salarial_median']:.1f}",
-                "Sources statistiques": bd["source_stat"],
-            })
-    st.dataframe(pd.DataFrame(rows_bench_ref), use_container_width=True)
-
-    st.markdown("---")
-    st.subheader("4. Détail des 5 paliers objectifs par pilier (20 à 95 points)")
-    noms_piliers_bar = {
-        "social_qual": "Pilier 1 — Social & Humain",
-        "territorial_qual": "Pilier 2 — Ancrage Territorial",
-        "env_qual": "Pilier 3 — Environnement & Climat",
-        "gouv_qual": "Pilier 4 — Gouvernance & Éthique",
-        "mesure_qual": "Pilier 5 — Mesure & Traçabilité",
-    }
-    rows_b = []
-    for k_p, titre_p in noms_piliers_bar.items():
-        for desc_p, pts_p in PALIERS_OBJECTIVES[k_p]:
-            rows_b.append({"Pilier": titre_p, "Description objective du palier": desc_p, "Score attribué (/100)": pts_p})
-    st.dataframe(pd.DataFrame(rows_b), use_container_width=True)
-
-    st.markdown("---")
-    st.subheader("5. Lexique méthodologique & réglementaire complet")
-    for terme, dfn, ret in LEXIQUE_ESG:
-        st.markdown(f"**{terme}**  \n{dfn}  \n*{ret}*")
-        st.markdown("---")
-
-
-# =============================================================================
-# VUE 2 : VUE PORTEFEUILLE (COMPARATIF MULTI-DOSSIERS)
-# =============================================================================
-elif vue_active == "Vue Portefeuille (Comparatif multi-dossiers)":
-    render_archetype_banner(
-        f"{NOM_SOLUTION} — Vue Portefeuille & Comparatif multi-dossiers",
-        "Comparez côte à côte toutes les organisations auditées, avec leur écart par rapport à la médiane de leur secteur.",
-    )
-    st.info(
-        "**À quoi sert cette vue ?** Elle consolide tous vos dossiers actifs pour les hiérarchiser d'un coup d'œil : "
-        "vous visualisez à la fois la note absolue (/100), l'écart par rapport à la **médiane française du secteur** et l'équivalent B-Corp (/200)."
-    )
-
-    rows_pf = []
-    for i, item in enumerate(st.session_state.dossiers_esg):
-        ds = sanitize_dossier_esg(item, i + 1)
-        ev = evaluer_dossier_esg(ds)
-        rows_pf.append({
-            "Entité": ds["nom_cible"],
-            "Type": ds["famille_entite"].split(" (")[0],
-            "Secteur": ds["secteur"],
-            "Région": ds["region"],
-            "Note ESG (/100)": ev["score_final"],
-            "Médiane Pairs (/100)": ev["score_median_pairs"],
-            "Écart vs Pairs": f"{ev['ecart_mediane_pairs']:+.1f} pt",
-            "Éq. B-Corp (/200)": ev["bcorp_eq"],
-            "Avis": ev["statut"],
-        })
-    df_pf = pd.DataFrame(rows_pf)
-    st.dataframe(df_pf, use_container_width=True)
-
-    if not df_pf.empty:
-        st.subheader("Comparaison visuelle : Note du dossier vs Médiane sectorielle (/100)")
-        st.bar_chart(df_pf.set_index("Entité")[["Note ESG (/100)", "Médiane Pairs (/100)"]])
-
-
-# =============================================================================
-# VUE 1 : AUDIT D'IMPACT, BENCHMARK DES PAIRS & PLAN D'ACTIONS
-# =============================================================================
-else:
-    idx_d = next((i for i, x in enumerate(st.session_state.dossiers_esg) if x["id"] == st.session_state.active_esg_id), 0)
-    d = sanitize_dossier_esg(st.session_state.dossiers_esg[idx_d], idx_d + 1)
-    st.session_state.dossiers_esg[idx_d] = d
-    b_top = evaluer_dossier_esg(d)
-
-    etat_prv = "Preuves vérifiées" if d["preuves_validees"] else "Déclaratif à auditer"
-    fam_b = d["famille_entite"].split(" (")[0]
-    tai_b = d["taille_structure"].split(" (")[0]
-    sous_titre_d = f"{fam_b} • {tai_b} • {d['region']} ({d['localite_cp']}) • {etat_prv}"
-    render_archetype_banner(
-        titre=d["nom_cible"],
-        sous_titre=sous_titre_d,
-        score=b_top["score_final"],
-        mediane_sect=b_top["score_median_pairs"],
-        bcorp_eq=b_top["bcorp_eq"],
-        statut=b_top["statut"],
-    )
-
-    t1, t2, t3, t4 = st.tabs([
-        "1. Cadrage & 5 Piliers (avec Repères Pairs)",
-        "2. Garanties & 5 Référentiels (Commentés)",
-        "3. Plan d'Actions d'Amélioration",
-        "4. Synthèse, Benchmark Sectoriel & Livrables",
-    ])
-
-    # -------------------------------------------------------------------------
-    # ONGLET 1 : CADRAGE + REPÈRES STATISTIQUES DES PAIRS SUR CHAQUE INDICATEUR
-    # -------------------------------------------------------------------------
-    with t1:
-        with st.expander(" Aide interactive — Comment fonctionne l'évaluation de cet onglet ? (Cliquez pour dérouler)", expanded=False):
-            st.markdown(
-                "- **1. Adaptation automatique au profil et à la taille :** le choix de la famille (*Entreprise*, *Collectivité*, *ESS*), du secteur et de la taille ajuste les pondérations et l'exigence de reporting (principe de proportionnalité).\n"
-                "- **2. Repères de comparaison intégrés :** sur chaque indicateur chiffré, la **médiane observée en France sur les structures comparables** est rappelée entre parenthèses pour situer immédiatement votre saisie.\n"
-                "- **3. Deux modes au choix :** utilisez le **Mode 1** si vous connaissez les chiffres de l'organisation (combinés à un palier objectif de 1 à 5), ou basculez sur le **Mode 2 (Questionnaire 10 questions)** lors d'un premier diagnostic oral sans document RSE."
-            )
-
-        st.subheader("Étape A — Profil de l'organisation, Taille & Implantation (France entière)")
-
-        fam_keys = list(FAMILLES_ENTITES.keys())
-        r1c1, r1c2, r1c3 = st.columns([1.2, 1.2, 1.2])
-        new_fam = r1c1.selectbox("1. Famille d'organisation", fam_keys, index=fam_keys.index(d["famille_entite"]), key=f"t1_fam_{d['id']}")
-        if new_fam != d["famille_entite"]:
-            d["famille_entite"] = new_fam
-            fam_m_new = FAMILLES_ENTITES[new_fam]
-            sec0 = list(fam_m_new["secteurs"].keys())[0]
-            d["secteur"] = sec0
-            d["statut_juridique"] = fam_m_new["statuts"][0]
-            d["contexte_intervention"] = fam_m_new["contextes_fin"][0]
-            d["odd_retenus"] = list(fam_m_new["secteurs"][sec0]["odd_defaut"])
-            st.rerun()
-
-        fam_meta = FAMILLES_ENTITES[d["famille_entite"]]
-        sec_keys = list(fam_meta["secteurs"].keys())
-        new_sec = r1c2.selectbox("2. Secteur / Filière métier", sec_keys, index=sec_keys.index(d["secteur"]), key=f"t1_sec_{d['id']}")
-        if new_sec != d["secteur"]:
-            d["secteur"] = new_sec
-            d["odd_retenus"] = list(fam_meta["secteurs"][new_sec]["odd_defaut"])
-            st.rerun()
-
-        d["statut_juridique"] = r1c3.selectbox(
-            "3. Statut juridique",
-            fam_meta["statuts"],
-            index=fam_meta["statuts"].index(d["statut_juridique"]) if d["statut_juridique"] in fam_meta["statuts"] else 0,
-            key=f"t1_st_{d['id']}",
-        )
-
-        tai_keys = list(GABARITS_TAILLE.keys())
-        r2c1, r2c2, r2c3 = st.columns([1.3, 1.0, 1.0])
-        d["taille_structure"] = r2c1.selectbox("4. Gabarit / Taille de la structure", tai_keys, index=tai_keys.index(d["taille_structure"]), key=f"t1_tai_{d['id']}")
-        d["region"] = r2c2.selectbox("5. Région (Métropole & Outre-mer)", REGIONS_FRANCE, index=REGIONS_FRANCE.index(d["region"]), key=f"t1_reg_{d['id']}")
-        d["localite_cp"] = r2c3.text_input("6. Code postal & Commune / Territoire", value=str(d["localite_cp"]), key=f"t1_loc_{d['id']}")
-
-        r3c1, r3c2, r3c3, r3c4 = st.columns([1.5, 0.7, 0.7, 0.9])
-        d["contexte_intervention"] = r3c1.selectbox(
-            "7. Finalité de l'audit / Outil de financement",
-            fam_meta["contextes_fin"],
-            index=fam_meta["contextes_fin"].index(d["contexte_intervention"]) if d["contexte_intervention"] in fam_meta["contextes_fin"] else 0,
-            key=f"t1_ctx_{d['id']}",
-        )
-        d["montant_operation_ke"] = r3c2.number_input("Montant étudié / Ticket (k€)", min_value=0.0, value=float(d["montant_operation_ke"]), step=50.0, key=f"t1_mt_{d['id']}")
-        d["besoin_global_ke"] = r3c3.number_input("Budget global projet (k€)", min_value=0.0, value=float(d["besoin_global_ke"]), step=50.0, key=f"t1_bg_{d['id']}")
-        d["cofinancement_valide"] = r3c4.checkbox("Co-financement / Pari-passu", value=bool(d["cofinancement_valide"]), key=f"t1_cf_{d['id']}")
-        d["preuves_validees"] = r3c4.checkbox("Pièces justificatives vérifiées", value=bool(d["preuves_validees"]), key=f"t1_pv_{d['id']}")
-
-        sec_meta = fam_meta["secteurs"][d["secteur"]]
-        b_data = sec_meta["bench_data"]
-        expl_tai = GABARITS_TAILLE[d["taille_structure"]]["explication"]
-        pw_s = int(sec_meta["poids"]["social"] * 100)
-        pw_t = int(sec_meta["poids"]["territorial"] * 100)
-        pw_e = int(sec_meta["poids"]["env"] * 100)
-        pw_g = int(sec_meta["poids"]["gouv"] * 100)
-        pw_m = int(sec_meta["poids"]["mesure"] * 100)
-        st.info(
-            f"**Calibrage taille :** {expl_tai}  \n"
-            f"**Pondération sectorielle :** Social {pw_s} % • Territorial {pw_t} % • Environnement {pw_e} % • Gouvernance {pw_g} % • Mesure {pw_m} %.  \n"
-            f"**Référentiel de comparaison activé :** *{sec_meta['mediane_nom']}* ({b_data['source_stat']})."
-        )
-
-        st.markdown("---")
-        st.subheader("Étape B — Évaluation des 5 piliers à l'état initial (T0)")
-
-        d["mode_evaluation"] = st.radio(
-            "Choisissez votre mode de saisie :",
-            MODES_EVALUATION_T1,
-            index=MODES_EVALUATION_T1.index(d["mode_evaluation"]),
-            horizontal=True,
-            key=f"t1_mode_{d['id']}",
-        )
-
-        # MODE 2 : QUESTIONNAIRE D'ENTRETIEN GUIDÉ
-        if d["mode_evaluation"] == MODES_EVALUATION_T1[1]:
-            st.markdown("#### Questionnaire d'entretien structuré (2 questions factuelles par pilier)")
-            qc1, qc2 = st.columns(2)
-            with qc1:
-                st.markdown("**Pilier 1 — Social & Humain**")
-                d["etp_totaux"] = st.number_input("Effectif salarié interne (ETP)", min_value=0.0, value=float(d["etp_totaux"]), step=1.0, key=f"q_etp_{d['id']}")
-                d["volume_public_annuel"] = st.number_input("Portée externe : nb annuel de clients / usagers / bénéficiaires", min_value=1, value=int(d["volume_public_annuel"]), step=20, key=f"q_vol_{d['id']}")
-                qs_a = st.selectbox("Q1. Conditions de travail, formation & inclusion :", [x[0] for x in PALIERS_OBJECTIVES["social_qual"]], index=int(d["palier_social_idx"]), key=f"q_s1_{d['id']}")
-                qs_b = st.selectbox(
-                    "Q2. Résultats concrets sur le cœur de métier social / qualité de service :",
-                    ["Faibles ou non suivis (~40 %)", "Conformes à la médiane des pairs (~60 %)", "Solides et supérieurs aux pairs (~75 %)", "Très élevés — Top 10 % (~88 %)"],
-                    index=2,
-                    key=f"q_s2_{d['id']}",
-                )
-
-                st.markdown("**Pilier 2 — Ancrage Territorial**")
-                qt_a = st.selectbox("Q3. Implantation locale & accessibilité de l'offre :", [x[0] for x in PALIERS_OBJECTIVES["territorial_qual"]], index=int(d["palier_territorial_idx"]), key=f"q_t1_{d['id']}")
-                qt_b = st.selectbox(
-                    f"Q4. Part des fournisseurs locaux / France / ESS (médiane pairs : {b_data['achats_locaux_median']:.0f} %) :",
-                    ["Moins de 20 %", "Entre 20 % et 45 %", "Entre 45 % et 70 %", "Plus de 70 %"],
-                    index=2,
-                    key=f"q_t2_{d['id']}",
-                )
-
-                st.markdown("**Pilier 3 — Environnement & Climat**")
-                qe_a = st.selectbox("Q5. Maîtrise de l'énergie et plan de sobriété :", [x[0] for x in PALIERS_OBJECTIVES["env_qual"]], index=int(d["palier_env_idx"]), key=f"q_e1_{d['id']}")
-                qe_b = st.selectbox(
-                    f"Q6. Tri, recyclage, réemploi & sobriété foncière (médiane pairs : {b_data['valo_matiere_median']:.0f} %) :",
-                    ["Collecte mixte sans tri dédié (~30 %)", "Tri de base réglementaire (~55 %)", "Filières recyclage/réemploi actives & bâti optimisé (~75 %)", "Modèle circulaire exemplaire (~90 %)"],
-                    index=2,
-                    key=f"q_e2_{d['id']}",
-                )
-
-            with qc2:
-                st.markdown("**Pilier 4 — Gouvernance & Éthique**")
-                qg_a = st.selectbox("Q7. Fonctionnement de la gouvernance & transparence :", [x[0] for x in PALIERS_OBJECTIVES["gouv_qual"]], index=int(d["palier_gouv_idx"]), key=f"q_g1_{d['id']}")
-                qg_b = st.selectbox(
-                    f"Q8. Mixité dirigeante & écart salarial (médiane pairs : {b_data['femmes_instances_median']:.0f} % femmes, ratio 1:{b_data['ratio_salarial_median']:.1f}) :",
-                    ["Aucune mixité et écarts élevés (> 1:12)", "Mixité partielle (~30 %) et écart modéré (~1:7)", "Parité équilibrée (40-60 %) et écart maîtrisé (<= 1:5)"],
-                    index=2,
-                    key=f"q_g2_{d['id']}",
-                )
-
-                st.markdown("**Pilier 5 — Mesure & Traçabilité**")
-                qm_a = st.selectbox("Q9. Formalisation actuelle du suivi d'indicateurs :", [x[0] for x in PALIERS_OBJECTIVES["mesure_qual"]], index=int(d["palier_mesure_idx"]), key=f"q_m1_{d['id']}")
-                qm_b = st.selectbox(
-                    "Q10. Nombre d'indicateurs suivis au moins une fois par an :",
-                    ["Aucun indicateur (0)", "1 à 3 indicateurs simples", "4 à 8 indicateurs structurés", "Plus de 8 indicateurs consolidés"],
-                    index=2,
-                    key=f"q_m2_{d['id']}",
-                )
-
-            if st.button("Valider ce questionnaire et calculer les 5 piliers", key=f"btn_apply_q_{d['id']}"):
-                d["palier_social_idx"] = [x[0] for x in PALIERS_OBJECTIVES["social_qual"]].index(qs_a)
-                d["kpi_metier_pct"] = 40.0 if "40" in qs_b else (60.0 if "60" in qs_b else (75.0 if "75" in qs_b else 88.0))
-                d["part_emplois_cibles_pct"] = 15.0 + d["palier_social_idx"] * 12.0
-
-                d["palier_territorial_idx"] = [x[0] for x in PALIERS_OBJECTIVES["territorial_qual"]].index(qt_a)
-                d["part_achats_locaux_pct"] = 15.0 if "Moins" in qt_b else (35.0 if "20 %" in qt_b else (58.0 if "45 %" in qt_b else 80.0))
-                d["part_activite_zone_prio_pct"] = 20.0 + d["palier_territorial_idx"] * 18.0
-
-                d["importer_score_externe_env"] = False
-                d["palier_env_idx"] = [x[0] for x in PALIERS_OBJECTIVES["env_qual"]].index(qe_a)
-                d["taux_valorisation_matiere_pct"] = 30.0 if "30" in qe_b else (55.0 if "55" in qe_b else (75.0 if "75" in qe_b else 90.0))
-                d["part_energie_sobre_enr_pct"] = 25.0 + d["palier_env_idx"] * 16.0
-
-                d["palier_gouv_idx"] = [x[0] for x in PALIERS_OBJECTIVES["gouv_qual"]].index(qg_a)
-                if "Aucune" in qg_b:
-                    d["part_femmes_instances_pct"], d["ratio_equite_salariale"] = 15.0, 14.0
-                elif "partielle" in qg_b:
-                    d["part_femmes_instances_pct"], d["ratio_equite_salariale"] = 32.0, 7.0
-                else:
-                    d["part_femmes_instances_pct"], d["ratio_equite_salariale"] = 50.0, 4.2
-
-                d["palier_mesure_idx"] = [x[0] for x in PALIERS_OBJECTIVES["mesure_qual"]].index(qm_a)
-                d["nb_indicateurs_suivis"] = 0 if "Aucun" in qm_b else (2 if "1 à 3" in qm_b else (6 if "4 à 8" in qm_b else 11))
-                d["source_donnees"] = "Diagnostic guidé par questionnaire d'entretien (10 questions)"
-                st.success("Les 5 piliers ont été calculés et situés face à la médiane sectorielle.")
-                st.rerun()
-
-        # MODE 1 : SAISIE SUR LES 5 PILIERS AVEC REPÈRES STATISTIQUES DES PAIRS
-        else:
-            st.markdown("#### Saisie directe des 5 piliers (les repères médians des structures comparables sont indiqués sur chaque critère)")
-
-            st.markdown("##### Pilier 1 — Social & Humain")
-            p1a, p1b, p1c, p1d = st.columns([0.8, 0.9, 1.1, 1.3])
-            d["etp_totaux"] = p1a.number_input(
-                "Effectif salarié interne (ETP)",
-                min_value=0.0,
-                value=float(d["etp_totaux"]),
-                step=1.0,
-                help="Nombre d'équivalents temps plein travaillant au sein de la structure.",
-                key=f"p1_etp_{d['id']}",
-            )
-            d["volume_public_annuel"] = p1b.number_input(
-                "Portée externe (personnes/clients par an)",
-                min_value=1,
-                value=int(d["volume_public_annuel"]),
-                step=20,
-                help="Rayonnement externe annuel : nombre de bénéficiaires accompagnés, d'habitants usagers ou de clients servis par an.",
-                key=f"p1_vol_{d['id']}",
-            )
-            lbl_emp_cib = f"Emplois inclusifs / alternants / handicap (pairs : {b_data['emplois_cibles_median']:.0f}%)"
-            d["part_emplois_cibles_pct"] = p1c.slider(lbl_emp_cib, 0.0, 100.0, float(d["part_emplois_cibles_pct"]), 1.0, key=f"p1_inc_{d['id']}")
-            kpi_lbl_m = f"{sec_meta['kpi_label']} (pairs : {b_data['kpi_metier_median']:.0f}% | Top 10% : {sec_meta['kpi_cible']:.0f}%)"
-            d["kpi_metier_pct"] = p1d.slider(kpi_lbl_m, 0.0, 100.0, float(d["kpi_metier_pct"]), 1.0, key=f"p1_kpi_{d['id']}")
-            opts_soc = [x[0] for x in PALIERS_OBJECTIVES["social_qual"]]
-            sel_psoc = st.selectbox("Palier objectif RH & Conditions de travail constaté :", opts_soc, index=int(d["palier_social_idx"]), key=f"p1_pal_{d['id']}")
-            d["palier_social_idx"] = opts_soc.index(sel_psoc)
-
-            st.markdown("---")
-            st.markdown("##### Pilier 2 — Ancrage & Utilité Territoriale")
-            p2a, p2b = st.columns(2)
-            lbl_ach = f"Part des achats locaux / France / circuits courts / ESS (médiane pairs : {b_data['achats_locaux_median']:.0f}%)"
-            d["part_achats_locaux_pct"] = p2a.slider(lbl_ach, 0.0, 100.0, float(d["part_achats_locaux_pct"]), 2.0, key=f"p2_ach_{d['id']}")
-            d["part_activite_zone_prio_pct"] = p2b.slider("Part d'activité bénéficiant à des zones prioritaires — ruralité, QPV, revitalisation (%)", 0.0, 100.0, float(d["part_activite_zone_prio_pct"]), 2.0, key=f"p2_zpr_{d['id']}")
-            opts_ter = [x[0] for x in PALIERS_OBJECTIVES["territorial_qual"]]
-            sel_pter = st.selectbox("Palier objectif d'ancrage territorial constaté :", opts_ter, index=int(d["palier_territorial_idx"]), key=f"p2_pal_{d['id']}")
-            d["palier_territorial_idx"] = opts_ter.index(sel_pter)
-
-            st.markdown("---")
-            st.markdown("##### Pilier 3 — Environnement, Climat & Ressources")
-            if not d["importer_score_externe_env"]:
-                p3a, p3b = st.columns(2)
-                d["part_energie_sobre_enr_pct"] = p3a.slider("Maîtrise énergétique : part d'énergie décarbonée ou couverte par plan de sobriété (%)", 0.0, 100.0, float(d["part_energie_sobre_enr_pct"]), 2.0, key=f"p3_enr_{d['id']}")
-                lbl_val = f"Valorisation matière : tri, recyclage, réemploi & sobriété foncière (médiane pairs : {b_data['valo_matiere_median']:.0f}%)"
-                d["taux_valorisation_matiere_pct"] = p3b.slider(lbl_val, 0.0, 100.0, float(d["taux_valorisation_matiere_pct"]), 2.0, key=f"p3_val_{d['id']}")
-                opts_env = [x[0] for x in PALIERS_OBJECTIVES["env_qual"]]
-                sel_penv = st.selectbox("Palier objectif environnemental constaté :", opts_env, index=int(d["palier_env_idx"]), key=f"p3_pal_{d['id']}")
-                d["palier_env_idx"] = opts_env.index(sel_penv)
-
-            with st.expander("Option facultative : reprendre un score d'audit environnemental externe déjà validé"):
-                d["importer_score_externe_env"] = st.checkbox(
-                    "Remplacer le calcul ci-dessus par une note environnementale externe déjà établie",
-                    value=bool(d["importer_score_externe_env"]),
-                    key=f"p3_imp_{d['id']}",
-                )
-                if d["importer_score_externe_env"]:
-                    d["score_env_externe"] = st.slider("Note environnementale externe retenue (/100)", 0.0, 100.0, float(d["score_env_externe"]), 0.5, key=f"p3_scext_{d['id']}")
-
-            st.markdown("---")
-            st.markdown("##### Pilier 4 — Gouvernance, Partage de la Valeur & Éthique")
-            p4a, p4b = st.columns(2)
-            lbl_fem = f"Part des femmes dans la direction / conseil / exécutif (médiane pairs : {b_data['femmes_instances_median']:.0f}%)"
-            d["part_femmes_instances_pct"] = p4a.slider(lbl_fem, 0.0, 100.0, float(d["part_femmes_instances_pct"]), 2.0, key=f"p4_fem_{d['id']}")
-            lbl_rat = f"Ratio d'équité salariale max/min temps plein (médiane pairs : 1:{b_data['ratio_salarial_median']:.1f})"
-            d["ratio_equite_salariale"] = p4b.number_input(lbl_rat, min_value=1.0, max_value=50.0, value=float(d["ratio_equite_salariale"]), step=0.5, key=f"p4_eqs_{d['id']}")
-            opts_gou = [x[0] for x in PALIERS_OBJECTIVES["gouv_qual"]]
-            sel_pgou = st.selectbox("Palier objectif de gouvernance constaté :", opts_gou, index=int(d["palier_gouv_idx"]), key=f"p4_pal_{d['id']}")
-            d["palier_gouv_idx"] = opts_gou.index(sel_pgou)
-
-            st.markdown("---")
-            st.markdown("##### Pilier 5 — Mesure d'Impact, Reporting & Traçabilité")
-            nb_att = GABARITS_TAILLE[d["taille_structure"]]["nb_kpi_attendu"]
-            p5a, p5b = st.columns([1.1, 1.9])
-            d["nb_indicateurs_suivis"] = p5a.number_input(
-                f"Nombre de KPI extra-financiers suivis/an (attendu taille : ~{nb_att})",
-                min_value=0,
-                max_value=50,
-                value=int(d["nb_indicateurs_suivis"]),
-                step=1,
-                key=f"p5_nbi_{d['id']}",
-            )
-            d["source_donnees"] = p5b.text_input("Documents sources vérifiés (ex. DPEF, bilan social, rapport annuel, entretien)", value=str(d["source_donnees"]), key=f"p5_src_{d['id']}")
-            opts_mes = [x[0] for x in PALIERS_OBJECTIVES["mesure_qual"]]
-            sel_pmes = st.selectbox("Palier objectif de reporting constaté :", opts_mes, index=int(d["palier_mesure_idx"]), key=f"p5_pal_{d['id']}")
-            d["palier_mesure_idx"] = opts_mes.index(sel_pmes)
-
-        b_t1 = evaluer_dossier_esg(d)
-        st.markdown("---")
-        st.markdown("#### Positionnement initial (T0) sur les 5 piliers face à la médiane des structures comparables")
-        m_cols = st.columns(5)
-        for idx_m, ax_m in enumerate(b_t1["axes_5"]):
-            lbl_m = ax_m["Pilier"].split(" (")[0]
-            val_m = ax_m["T0 (/100)"]
-            med_m = ax_m["Médiane pairs (/100)"]
-            ec_m = round(val_m - med_m, 1)
-            m_cols[idx_m].metric(lbl_m, f"{val_m:.1f} / 100", f"{ec_m:+.1f} pt vs pairs ({med_m:.0f})")
-
-    # -------------------------------------------------------------------------
-    # ONGLET 2 : 4 GARANTIES COMMENTÉES + 5 RÉFÉRENTIELS COMMENTÉS
-    # -------------------------------------------------------------------------
-    with t2:
-        st.subheader("1. Les 4 garanties fondamentales (avec zone de commentaire par garantie)")
-        st.info(
-            "**Règle du verrou réglementaire & éthique :** tout statut **'Non conforme'** plafonne la note globale à **59/100** "
-            "(sous le seuil positif de 65/100). Saisissez vos constats ou réserves sous chaque garantie."
-        )
-        choix_gar = ["Conforme", "Partiel / À formaliser", "Non conforme"]
-        for k_g, meta_g in CONTROLES_GARANTIES.items():
-            st.markdown(f"**{meta_g['label']}**")
-            st.caption(meta_g["desc"])
-            gc1, gc2 = st.columns([0.9, 2.3])
-            cur_g = str(d.get(k_g, "Conforme"))
-            d[k_g] = gc1.selectbox("Statut retenu", choix_gar, index=choix_gar.index(cur_g) if cur_g in choix_gar else 0, key=f"e2_g_{k_g}_{d['id']}")
-            d["garanties_commentaires"][k_g] = gc2.text_input(
-                "Commentaire / constat / pièce justificative :",
-                value=str(d["garanties_commentaires"].get(k_g, "")),
-                placeholder="Ex. Charte signée, accord égalité F/H vérifié, réserve à lever avant comité…",
-                key=f"e2_gc_{k_g}_{d['id']}",
-            )
-            if d[k_g] != "Conforme":
-                st.warning(f"**Risque identifié :** {meta_g['risque_ko']}")
-            st.markdown("---")
-
-        st.subheader("2. Sélection des Objectifs de Développement Durable (ODD)")
-        d["odd_retenus"] = st.multiselect(
-            "ODD directement contribués par l'organisation (2 à 4 recommandés) :",
-            options=LISTE_ODD,
-            default=[x for x in d["odd_retenus"] if x in LISTE_ODD],
-            key=f"e2_odd_{d['id']}",
-        )
-
-        st.markdown("---")
-        st.subheader("3. Traduction sur les 5 référentiels & commentaires analytiques")
-        with st.expander(" Aide interactive — Comprendre la correspondance entre ces 5 référentiels", expanded=False):
-            st.markdown(
-                "- **Taxonomie UE & DNSH** : vérifie la compatibilité écologique européenne pour l'octroi de prêts/fonds verts.\n"
-                "- **CSRD / Norme PME VSME** : évalue si le système d'indicateurs répond aux standards européens de reporting durable (proportionné selon la taille).\n"
-                "- **ISO 26000** : apprécie l'équilibre global de la responsabilité sociétale et territoriale.\n"
-                "- **Équivalent B-Corp (/200)** : situe la création de valeur globale face à la moyenne mondiale (`50,9/200`) et au seuil d'éligibilité B-Corp (`80/200`).\n"
-                "- **ODD (ONU)** : relie la mission de l'entité aux cibles mondiales 2030 avec un indicateur métier chiffré."
-            )
-
-        b_ref = evaluer_dossier_esg(d)
-        for idx_r, (k_r, lbl_r) in enumerate(REFERENTIELS_META):
-            row_info = b_ref["matrice_referentiels"][idx_r]
-            niv_calc = row_info["Niveau / Score calculé"]
-            just_calc = row_info["Justification automatique"]
-            titre_court = lbl_r.split(". ")[1]
-            rc1, rc2 = st.columns([1.35, 1.85])
-            with rc1:
-                st.markdown(f"**{lbl_r}**")
-                st.write(f"Positionnement : **{niv_calc}**")
-                st.caption(just_calc)
-            with rc2:
-                d["referentiels_commentaires"][k_r] = st.text_area(
-                    f"Commentaire / analyse spécifique ({titre_court})",
-                    value=str(d["referentiels_commentaires"].get(k_r, "")),
-                    height=78,
-                    placeholder="Inscrivez ici vos précisions méthodologiques, périmètre retenu ou attentes spécifiques du financeur…",
-                    key=f"e2_rc_{k_r}_{d['id']}",
-                )
-
-        st.markdown("#### Vue consolidée des 5 référentiels")
-        st.dataframe(pd.DataFrame(evaluer_dossier_esg(d)["matrice_referentiels"]), use_container_width=True)
-
-    # -------------------------------------------------------------------------
-    # ONGLET 3 : PLAN D'ACTIONS D'AMÉLIORATION (DONT 0 € CAPEX)
-    # -------------------------------------------------------------------------
-    with t3:
-        b_live = evaluer_dossier_esg(d)
-        st.subheader("Effet du plan d'actions sur la trajectoire extra-financière")
-        p1, p2, p3, p4 = st.columns(4)
-        p1.metric("Socle initial (T0)", f"{b_live['score_t0_brut']:.1f} / 100", f"Médiane pairs : {b_live['score_median_pairs']:.1f}", delta_color="off")
-        p2.metric("Socle projeté avec actions", f"{b_live['score_proj_brut']:.1f} / 100", f"{b_live['score_proj_brut'] - b_live['score_t0_brut']:+.1f} pt vs T0")
-        p3.metric("CAPEX dédié au plan", f"{b_live['capex_tot']:.0f} k€", "Investissements matériels", delta_color="off")
-        p4.metric("Impact OPEX annuel", f"{b_live['opex_tot']:+.1f} k€/an", "Coût (+) ou économie (-)", delta_color="off")
-
-        st.markdown("---")
-        st.subheader("Ajouter une action d'amélioration (organisationnelle à 0 € CAPEX ou investissement)")
-        sel_act_type = st.selectbox("Famille d'action :", options=ACTIONS_IMPACT_TYPES, key=f"e3_cat_{d['id']}")
-
-        def_nom, def_cap, def_opx = "", 0.0, 0.0
-        dsoc, dter, denv, dgou, dmes = 0.0, 0.0, 0.0, 0.0, 0.0
-        def_ech = "6 mois"
-
-        if "gouvernance" in sel_act_type:
-            def_nom = "Création d'un comité RSE/impact & déploiement de la trame annuelle VSME"
-            dgou, dmes = 10.0, 16.0
-        elif "Politique RH" in sel_act_type:
-            def_nom = "Plan égalité F/H, prévention santé-sécurité & accueil alternants/insertion"
-            dsoc, dgou, dmes = 10.0, 4.0, 5.0
-        elif "Charte achats" in sel_act_type:
-            def_nom = "Charte d'achats locaux/responsables & intégration de clauses sociales/ESS"
-            dter, denv, dsoc = 10.0, 5.0, 3.0
-        elif "Sobriété énergétique" in sel_act_type:
-            def_nom = "Plan de sobriété énergétique, filières réemploi & revue DNSH"
-            denv, dmes = 13.0, 4.0
-        elif "offre accessible" in sel_act_type:
-            def_nom = "Ouverture de services / tarifs adaptés aux publics ou territoires sous-dotés"
-            def_opx = 10.0
-            dsoc, dter = 10.0, 10.0
-            def_ech = "12 mois"
-        elif "Outillage" in sel_act_type:
-            def_nom = "Outil de suivi longitudinal des indicateurs & vérification externe"
-            def_cap, def_opx = 12.0, 3.0
-            dsoc, dmes = 4.0, 16.0
-            def_ech = "9 mois"
-
-        with st.form(f"e3_form_{d['id']}"):
-            fa_nom = st.text_input("Intitulé de l'action", value=def_nom)
-            fc1, fc2, fc3 = st.columns(3)
-            fa_cap = fc1.number_input("CAPEX (k€)", min_value=0.0, value=float(def_cap), step=5.0)
-            fa_opx = fc2.number_input("Variation OPEX (k€/an, '-' = économie)", value=float(def_opx), step=2.0)
-            fa_ech = fc3.text_input("Échéance de réalisation", value=def_ech)
-
-            fg1, fg2, fg3, fg4, fg5 = st.columns(5)
-            fa_gs = fg1.slider("Gain 1. Social (pt)", 0.0, 20.0, float(dsoc), 1.0)
-            fa_gt = fg2.slider("Gain 2. Territorial (pt)", 0.0, 20.0, float(dter), 1.0)
-            fa_ge = fg3.slider("Gain 3. Environnement (pt)", 0.0, 20.0, float(denv), 1.0)
-            fa_gg = fg4.slider("Gain 4. Gouvernance (pt)", 0.0, 20.0, float(dgou), 1.0)
-            fa_gm = fg5.slider("Gain 5. Mesure (pt)", 0.0, 25.0, float(dmes), 1.0)
-
-            if st.form_submit_button("Ajouter au plan d'actions"):
-                d["actions_liste"].append({
-                    "intitule": fa_nom.strip() or sel_act_type,
-                    "categorie": sel_act_type,
-                    "capex_ke": fa_cap,
-                    "opex_ke_an": fa_opx,
-                    "gain_social": fa_gs,
-                    "gain_terr": fa_gt,
-                    "gain_env": fa_ge,
-                    "gain_gouv": fa_gg,
-                    "gain_mesure": fa_gm,
-                    "echeance": fa_ech.strip() or "12 mois",
-                })
-                st.rerun()
-
-        if d["actions_liste"]:
-            st.markdown("#### Actions retenues")
-            st.dataframe(pd.DataFrame(d["actions_liste"]), use_container_width=True)
-            ba1, ba2 = st.columns([1, 3])
-            if ba1.button("Retirer la dernière action", key=f"e3_del1_{d['id']}"):
-                d["actions_liste"].pop()
-                st.rerun()
-            if ba2.button("Vider le plan d'actions", key=f"e3_delall_{d['id']}"):
-                d["actions_liste"] = []
-                st.rerun()
-
-        st.markdown("---")
-        ca1, ca2 = st.columns(2)
-        d["horizon_ans"] = ca1.number_input("Horizon de projection (années)", 2, 10, int(d["horizon_ans"]), 1, key=f"e3_hor_{d['id']}")
-        d["cible_score_direction"] = ca2.slider("Ambition de score affichée par la direction (/100 — contrôle anti impact-washing)", 40.0, 98.0, float(d["cible_score_direction"]), 1.0, key=f"e3_cib_{d['id']}")
-
-    # -------------------------------------------------------------------------
-    # ONGLET 4 : SYNTHÈSE, FENÊTRES INTERACTIVES, BENCHMARK PAIRS & LIVRABLES
-    # -------------------------------------------------------------------------
-    with t4:
-        b = evaluer_dossier_esg(d)
-
-        with st.expander("Suivi pluriannuel d'exécution (Réalisé N / N+1 / N+2 vs Trajectoire cible)", expanded=bool(d.get("suivi_actif", False))):
-            d["suivi_actif"] = st.checkbox("Activer le suivi annuel constaté", value=bool(d.get("suivi_actif", False)), key=f"e4_sact_{d['id']}")
-            if d["suivi_actif"]:
-                for j in range(3):
-                    rs = d["suivi_3ans"][j]
-                    ex_lbl = rs["Exercice"]
-                    sc1, sc2, sc3 = st.columns([1.2, 1.2, 1.2])
-                    rs["actif"] = sc1.checkbox(ex_lbl, value=bool(rs["actif"]), key=f"e4_sa_{j}_{d['id']}")
-                    rs["score_constate"] = sc2.number_input(f"Score ESG constaté {ex_lbl} (/100)", 0.0, 100.0, float(rs["score_constate"]), 1.0, key=f"e4_ss_{j}_{d['id']}")
-                    rs["volume_impact"] = sc3.number_input(f"Portée annuelle constatée {ex_lbl}", 0, 2000000, int(rs["volume_impact"]), 50, key=f"e4_sb_{j}_{d['id']}")
-                b = evaluer_dossier_esg(d)
-                if b["suivi_comparatif"]:
-                    st.dataframe(pd.DataFrame(b["suivi_comparatif"]), use_container_width=True)
-
-        # 4 KPIs principaux avec infobulles interactives et delta_color maîtrisé
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric(
-            "Note globale ESG",
-            f"{b['score_final']:.1f} / 100",
-            f"{b['ecart_seuil']:+.1f} pt vs seuil 65",
-            help="Seuil d'avis Positif fixé à 65/100. Plafonné à 59/100 si une garantie fondamentale est Non conforme.",
-        )
-        k2.metric(
-            "Position vs Structures comparables",
-            f"{b['ecart_mediane_pairs']:+.1f} pt",
-            f"Médiane pairs : {b['score_median_pairs']:.1f} / 100",
-            delta_color="off",
-            help=f"Comparaison directe avec la médiane française du secteur ({b['sec_meta']['mediane_nom']}).",
-        )
-        k3.metric(
-            "Équivalent B-Corp (BIA)",
-            f"{b['bcorp_eq']:.0f} / 200",
-            f"Seuil B-Corp : 80 | Pairs : ~{b['b_data']['bcorp_moyen']:.0f}",
-            delta_color="off",
-            help="Traduction sur 200 pts : ~50,9 = entreprise classique, 80 = seuil officiel B-Corp, 110+ = modèle à impact mature.",
-        )
-        k4.metric(
-            "Effectif interne & Portée",
-            f"{d['etp_totaux']:.0f} ETP",
-            f"Public touché : {d['volume_public_annuel']}/an",
-            delta_color="off",
-            help="Distinction entre l'emploi salarié interne (ETP) et le nombre annuel de bénéficiaires, usagers ou clients touchés.",
-        )
-
-        # Fenêtre interactive d'aide à la lecture des indicateurs et de la méthodologie
-        with st.expander(" Guide interactif d'interprétation — Que signifient exactement ces scores et seuils ?", expanded=False):
-            gi1, gi2 = st.columns(2)
-            with gi1:
-                st.markdown("**Lecture des 4 tranches du Score ESG (/100)**")
-                st.dataframe(pd.DataFrame(TABLE_SEUILS_ESG), use_container_width=True)
-            with gi2:
-                st.markdown("**Lecture de l'Équivalent B-Corp (/200)**")
-                st.dataframe(pd.DataFrame(TABLE_ECHELLE_BCORP), use_container_width=True)
-            st.caption(f"**Formule appliquée à ce dossier :** {b['explication_note']}")
-
-        st.success("**À retenir — Synthèse exécutive :**\n\n" + b["synthese_retenir"])
-
-        if b["plafond_actif"]:
-            st.error("Plafonnement actif (59/100 max) : au moins une garantie fondamentale est au statut 'Non conforme' dans l'onglet 2.")
-
-        st.markdown("---")
-        st.subheader("1. Positionnement de l'organisation face aux structures comparables françaises")
-        st.caption(
-            f"Référentiel médian utilisé : **{b['sec_meta']['mediane_nom']}** • Sources : *{b['b_data']['source_stat']}* • "
-            f"Référentiel Top 10 % : **{b['sec_meta']['etalon_nom']}**."
-        )
-        st.dataframe(pd.DataFrame(b["comparatif_indicateurs"]), use_container_width=True)
-
-        st.markdown("---")
-        st.subheader("2. Profil sur les 5 piliers (État T0 -> Projeté face à la Médiane des pairs et au Top 10 %)")
-        ax_l, ax_r = st.columns([1.05, 1.15])
-        with ax_l:
-            for ax in b["axes_5"]:
-                pilier_lbl = ax["Pilier"]
-                v0 = ax["T0 (/100)"]
-                vp = ax["Projeté (/100)"]
-                vm = ax["Médiane pairs (/100)"]
-                ve = ax["Étalon 90+ (/100)"]
-                ec_p = ax["Écart vs Pairs"]
-                st.markdown(
-                    f"**{pilier_lbl}**  \n"
-                    f"T0 : `{v0:.0f}` → **Projeté : `{vp:.0f}/100`** • *Médiane pairs : `{vm:.0f}` ({ec_p})* • *Top 10% : `{ve:.0f}`*"
-                )
-                st.progress(int(min(100, max(0, round(vp)))))
-        with ax_r:
-            st.dataframe(pd.DataFrame(b["axes_5"]), use_container_width=True)
-
-        st.markdown("---")
-        df_t_idx = b["df_traj"].set_index("Période")
-        g1, g2 = st.columns(2)
-        with g1:
-            st.subheader("Trajectoire du Score ESG face aux Pairs (/100)")
-            st.line_chart(
-                df_t_idx[
-                    [
-                        "Score ESG avec plan (/100)",
-                        "Médiane structures comparables (/100)",
-                        "Seuil de validation 65 (/100)",
-                        "Étalon Top 10% (/100)",
-                    ]
-                ]
-            )
-        with g2:
-            st.subheader("Évolution projetée de la portée externe annuelle")
-            st.line_chart(df_t_idx[["Volume annuel impacté (usagers/clients/bénéficiaires)"]])
-
-        st.markdown("---")
-        st.subheader("3. Conditions cumulatives de validation, Red Flags & Vigilances")
-        cc1, cc2 = st.columns(2)
-        with cc1:
-            for c in b["conditions_liste"]:
-                ico = "✅" if c["validee"] else "❌"
-                c_lib = c["libelle"]
-                c_det = c["detail"]
-                st.markdown(f"- {ico} **{c_lib}** — {c_det}")
-        with cc2:
-            if b["red_flags"]:
-                for rf in b["red_flags"]:
-                    st.error(f"Red Flag : {rf}")
-            else:
-                st.success("Aucun Red Flag bloquant identifié.")
-            for vg in b["vigilances"]:
-                st.warning(f"Point de vigilance : {vg}")
-
-        st.markdown("---")
-        st.subheader("4. Conclusions modifiables & Exports (incluant le Benchmark des pairs)")
-        if not str(d.get("diagnostic_editable") or "").strip():
-            d["diagnostic_editable"] = b["diag_defaut"]
-        if st.button("Actualiser le diagnostic avec les derniers chiffres et commentaires", key=f"e4_rg_d_{d['id']}"):
-            d["diagnostic_editable"] = b["diag_defaut"]
-            st.rerun()
-        d["diagnostic_editable"] = st.text_area("1. Diagnostic multi-référentiels, benchmark & constats", value=str(d["diagnostic_editable"]), height=160, key=f"e4_ta_d_{d['id']}")
-
-        if not str(d.get("plan_editable") or "").strip():
-            d["plan_editable"] = b["plan_defaut"]
-        if st.button("Actualiser les recommandations de suivi", key=f"e4_rg_p_{d['id']}"):
-            d["plan_editable"] = b["plan_defaut"]
-            st.rerun()
-        d["plan_editable"] = st.text_area("2. Plan d'actions & recommandations", value=str(d["plan_editable"]), height=115, key=f"e4_ta_p_{d['id']}")
-
-        b_fin = evaluer_dossier_esg(d)
-        if not str(d.get("avis_editable") or "").strip():
-            d["avis_editable"] = b_fin["avis_defaut"]
-        if st.button("Actualiser la note d'avis globale", key=f"e4_rg_a_{d['id']}"):
-            d["avis_editable"] = b_fin["avis_defaut"]
-            st.rerun()
-        d["avis_editable"] = st.text_area("3. Note d'avis complète", value=str(d["avis_editable"]), height=200, key=f"e4_ta_a_{d['id']}")
-
-        b_exp = evaluer_dossier_esg(d)
-        slug = d["nom_cible"].lower().replace(" ", "_")
-        ex1, ex2, ex3, ex4 = st.columns(4)
-        ex1.download_button("Télécharger l'avis (.md)", data=b_exp["avis_retenu"].encode("utf-8"), file_name=f"avis_esg_{slug}.md", mime="text/markdown")
-        ex2.download_button("Tableur ouvert + Benchmark (.xlsx)", data=build_excel_esg(d, b_exp), file_name=f"archetype_esg_{slug}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        ex3.download_button("Rapport imprimable A4 (.html)", data=build_tbi_esg_html(d, b_exp).encode("utf-8"), file_name=f"TBI_ESG_{slug}.html", mime="text/html")
-        if ex4.button("Sauvegarder dans Supabase", key=f"e4_sb_{d['id']}"):
-            if save_esg_to_supabase(sb_client, d, b_exp):
-                st.success("Dossier enregistré dans Supabase (archetype_esg).")
-            else:
-                st.warning("Supabase non configuré ou table absente : conservé en session locale.")
