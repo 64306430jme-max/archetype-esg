@@ -1,5 +1,6 @@
 import html
 import io
+import json
 import os
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +15,15 @@ except Exception:
 
 
 st.set_page_config(page_title="Archétype ESG — Audit Extra-Financier, Benchmark & Impact", layout="wide")
+
+from auth_portail import exiger_connexion
+
+utilisateur = exiger_connexion(
+    plateforme_slug="archetype_esg",
+    titre_plateforme="ARCHÉTYPE ESG",
+)
+user_email = (utilisateur.get("email") or "").strip().lower()
+est_admin = bool(utilisateur.get("est_admin", False))
 
 NOM_SOLUTION = "Archétype ESG"
 SURTITRE_SERIE = "SÉRIE ARCHÉTYPE • ÉVALUATION EXTRA-FINANCIÈRE, BENCHMARK & MULTI-RÉFÉRENTIELS"
@@ -970,18 +980,26 @@ def default_dossiers_esg() -> List[Dict[str, Any]]:
     return [sanitize_dossier_esg(x, i + 1) for i, x in enumerate(raw_list)]
 
 
-def load_esg_from_supabase(client: Any) -> Optional[List[Dict[str, Any]]]:
-    if client is None:
+def load_esg_from_supabase(client: Any, owner_email: str) -> Optional[List[Dict[str, Any]]]:
+    if client is None or not owner_email:
         return None
     try:
-        resp = client.table("archetype_esg").select("*").execute()
+        resp = (
+            client.table("sauvegardes_outils")
+            .select("id, nom_dossier, donnees, updated_at")
+            .eq("plateforme_slug", "archetype_esg")
+            .eq("owner_email", owner_email.strip().lower())
+            .order("updated_at", desc=True)
+            .execute()
+        )
         rows = getattr(resp, "data", None)
         if not rows:
             return None
         dossiers: List[Dict[str, Any]] = []
         for idx, r in enumerate(rows):
-            p = r.get("payload")
-            if isinstance(p, dict) and p.get("nom_cible"):
+            p = r.get("donnees")
+            if isinstance(p, dict) and (p.get("nom_cible") or r.get("nom_dossier")):
+                p.setdefault("nom_cible", r.get("nom_dossier"))
                 p["id"] = str(r.get("id", p.get("id", f"esg-{idx+1}")))
                 dossiers.append(sanitize_dossier_esg(p, idx + 1))
         return dossiers if dossiers else None
@@ -989,21 +1007,21 @@ def load_esg_from_supabase(client: Any) -> Optional[List[Dict[str, Any]]]:
         return None
 
 
-def save_esg_to_supabase(client: Any, dossier: Dict[str, Any], b: Dict[str, Any]) -> bool:
-    if client is None:
+def save_esg_to_supabase(client: Any, owner_email: str, dossier: Dict[str, Any]) -> bool:
+    if client is None or not owner_email:
         return False
+    payload_clean = json.loads(json.dumps(dossier, default=str))
     row = {
-        "nom_cible": dossier["nom_cible"],
-        "filiere": f"{dossier['famille_entite']} | {dossier['secteur']}",
-        "statut_juridique": dossier["statut_juridique"],
-        "score_pondere": b["score_final"],
-        "statut_evaluation": b["statut"],
-        "payload": dossier,
-        "avis_retenu": b["avis_retenu"],
+        "plateforme_slug": "archetype_esg",
+        "owner_email": owner_email.strip().lower(),
+        "nom_dossier": str(dossier["nom_cible"]).strip(),
+        "donnees": payload_clean,
         "updated_at": datetime.utcnow().isoformat(),
     }
     try:
-        client.table("archetype_esg").upsert(row, on_conflict="nom_cible").execute()
+        client.table("sauvegardes_outils").upsert(
+            row, on_conflict="plateforme_slug,owner_email,nom_dossier"
+        ).execute()
         return True
     except Exception:
         return False
@@ -1730,10 +1748,12 @@ def build_tbi_esg_html(d: Dict[str, Any], b: Dict[str, Any]) -> str:
 # =============================================================================
 inject_archetype_styles()
 
-if "dossiers_esg" not in st.session_state:
+if "dossiers_esg" not in st.session_state or st.session_state.get("esg_owner_email") != user_email:
     sb_init = init_supabase_client()
-    loaded = load_esg_from_supabase(sb_init)
+    loaded = load_esg_from_supabase(sb_init, user_email)
     st.session_state.dossiers_esg = loaded if loaded else default_dossiers_esg()
+    st.session_state.esg_owner_email = user_email
+    st.session_state.active_esg_id = st.session_state.dossiers_esg[0]["id"]
 
 if "active_esg_id" not in st.session_state:
     st.session_state.active_esg_id = st.session_state.dossiers_esg[0]["id"]
@@ -1748,7 +1768,7 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 if sb_client is not None:
-    st.sidebar.success("Connecté à Supabase Cloud")
+    st.sidebar.success(f"Sauvegarde active ({user_email})")
 else:
     st.sidebar.info("Mode Démo Local actif")
 
@@ -1788,6 +1808,35 @@ with st.sidebar.expander("Créer un nouveau dossier (France entière)"):
             }, len(dossiers_all) + 1))
             st.session_state.active_esg_id = nid
             st.rerun()
+
+if est_admin and sb_client is not None:
+    with st.sidebar.expander("🛡️ Admin — Tous les dossiers"):
+        try:
+            tous_adm = (
+                sb_client.table("sauvegardes_outils")
+                .select("id, owner_email, nom_dossier, updated_at")
+                .eq("plateforme_slug", "archetype_esg")
+                .order("updated_at", desc=True)
+                .execute()
+                .data
+                or []
+            )
+            if not tous_adm:
+                st.caption("Aucun dossier enregistré sur Archétype ESG.")
+            else:
+                df_adm = pd.DataFrame(tous_adm)[["owner_email", "nom_dossier"]].rename(
+                    columns={"owner_email": "Propriétaire", "nom_dossier": "Dossier"}
+                )
+                st.dataframe(df_adm, use_container_width=True, hide_index=True)
+                libelles_adm = [f"{r['nom_dossier']} ({r['owner_email']})" for r in tous_adm]
+                cible_adm = st.selectbox("Purger un dossier :", libelles_adm, key="adm_purge_esg_sel")
+                if st.button("🗑️ Purger ce dossier", key="adm_purge_esg_btn"):
+                    idx_adm = libelles_adm.index(cible_adm)
+                    sb_client.table("sauvegardes_outils").delete().eq("id", tous_adm[idx_adm]["id"]).execute()
+                    st.success("Dossier purgé.")
+                    st.rerun()
+        except Exception as exc:
+            st.caption(f"Lecture admin indisponible : {exc}")
 
 st.sidebar.markdown("---")
 st.sidebar.caption(MENTION_IDENTITE)
@@ -2368,7 +2417,7 @@ else:
         ex2.download_button("Tableur ouvert + Formules (.xlsx)", data=build_excel_esg(d, b_exp), file_name=f"archetype_esg_{slug}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         ex3.download_button("Rapport imprimable A4 (.html)", data=build_tbi_esg_html(d, b_exp).encode("utf-8"), file_name=f"TBI_ESG_{slug}.html", mime="text/html")
         if ex4.button("Sauvegarder dans Supabase", key=f"e4_sb_{d['id']}"):
-            if save_esg_to_supabase(sb_client, d, b_exp):
-                st.success("Dossier enregistré dans Supabase (archetype_esg).")
+            if save_esg_to_supabase(sb_client, user_email, d):
+                st.success(f"Dossier « {d['nom_cible']} » enregistré pour {user_email}.")
             else:
-                st.warning("Supabase non configuré ou table absente : conservé en session locale.")
+                st.warning("Sauvegarde Supabase indisponible : conservé en session locale.")
